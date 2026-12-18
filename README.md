@@ -1,2 +1,12 @@
 # page67-site
-Website of Page67, an Android ebook reader with a falling-sand twist
+
+The website of [Page67](https://page67.app), an Android ebook reader with falling sand.
+
+Plain HTML and CSS served by GitHub Pages from `main` (root); no build step.
+
+- `index.html` – the landing page
+- `img/` – web images made from the Play store-listing captures in the app repository (`store-listing/en-US`)
+- `404.html`, `robots.txt`, `sitemap.xml`
+
+Preview locally with `python -m http.server 8000` in this folder, then open http://localhost:8000.
+When a page changes, update its `lastmod` in `sitemap.xml`.
