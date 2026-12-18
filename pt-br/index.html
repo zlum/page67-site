@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page67 – leitor de e-books para Android com areia caindo (EPUB, FB2, TXT)</title>
+  <meta name="description" content="Page67 é um leitor de e-books para Android sem anúncios em que cada página fica meio enterrada na areia. Desenterre as palavras com o dedo, encontre gemas escondidas e leia seus livros EPUB, FB2 e TXT ou clássicos gratuitos.">
+  <link rel="canonical" href="https://page67.app/pt-br/">
+  <link rel="alternate" hreflang="en" href="https://page67.app/">
+  <link rel="alternate" hreflang="de" href="https://page67.app/de/">
+  <link rel="alternate" hreflang="el" href="https://page67.app/el/">
+  <link rel="alternate" hreflang="es" href="https://page67.app/es/">
+  <link rel="alternate" hreflang="fr" href="https://page67.app/fr/">
+  <link rel="alternate" hreflang="id" href="https://page67.app/id/">
+  <link rel="alternate" hreflang="pt-BR" href="https://page67.app/pt-br/">
+  <link rel="alternate" hreflang="ro" href="https://page67.app/ro/">
+  <link rel="alternate" hreflang="ru" href="https://page67.app/ru/">
+  <link rel="alternate" hreflang="uk" href="https://page67.app/uk/">
+  <link rel="alternate" hreflang="x-default" href="https://page67.app/">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../img/icon-192.png">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+  <link rel="preload" href="../fonts/literata-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="theme-color" content="#f3c46e">
+  <meta name="google-play-app" content="app-id=com.page67.reader">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Page67">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Page67 – histórias que vale a pena desenterrar">
+  <meta property="og:description" content="Um leitor de e-books com areia caindo. Desenterre as palavras e descubra gemas escondidas.">
+  <meta property="og:image" content="https://page67.app/../img/pt-br/og.jpg">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="500">
+  <meta property="og:image:alt" content="O ícone do Page67 e uma página de livro meio enterrada em areia dourada">
+  <meta property="og:url" content="https://page67.app/pt-br/">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MobileApplication",
+    "name": "Page67",
+    "operatingSystem": "Android 8.0 ou mais recente",
+    "applicationCategory": "EntertainmentApplication",
+    "description": "Um leitor de e-books com areia caindo. Cada página fica meio enterrada na areia: desenterre as palavras com o dedo e encontre gemas escondidas. Lê livros EPUB, FB2, FB2.ZIP e TXT sem DRM e baixa clássicos gratuitos do Project Gutenberg.",
+    "url": "https://page67.app/pt-br/",
+    "image": "https://page67.app/img/pt-br/og.jpg",
+    "screenshot": "https://page67.app/img/dig.webp",
+    "inLanguage": [
+      "en",
+      "de",
+      "el",
+      "es",
+      "fr",
+      "id",
+      "pt-BR",
+      "ro",
+      "ru",
+      "uk"
+    ],
+    "installUrl": "https://play.google.com/store/apps/details?id=com.page67.reader",
+    "downloadUrl": "https://play.google.com/store/apps/details?id=com.page67.reader",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <style>
+    /* Literata (SIL OFL, fonts/OFL.txt), the app's reading font, subset to Latin */
+    @font-face {
+      font-family: "Literata"; font-style: normal; font-weight: 400; font-display: swap;
+      src: url("../fonts/literata-regular.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Literata"; font-style: normal; font-weight: 700; font-display: swap;
+      src: url("../fonts/literata-bold.woff2") format("woff2");
+    }
+    :root {
+      --ink: #3a2a1a;
+      --ink-soft: #6b5440;
+      --paper: #f6efe3;
+      --gold-top: #f5cd7a;
+      --gold-bottom: #e8a94e;
+      --sand: #b79b68;
+      --accent: #8a5a22;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 18px/1.6 "Literata", Georgia, "Times New Roman", serif;
+    }
+    a { color: var(--accent); }
+    img { display: block; max-width: 100%; height: auto; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+    /* Hero: the feature graphic's gold, with a sand bank along the bottom */
+    .hero {
+      position: relative;
+      background: linear-gradient(var(--gold-top), var(--gold-bottom));
+      padding: 56px 0 120px;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 90px;
+      background: url("../img/sand.png") repeat-x bottom / auto 90px;
+      image-rendering: pixelated;
+    }
+    .hero .wrap {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      font: 600 20px/1 system-ui, sans-serif;
+      color: var(--ink);
+    }
+    .brand img { width: 44px; height: 44px; border-radius: 10px; }
+    .lang-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      font: 15px/1 system-ui, sans-serif; color: var(--ink);
+      text-decoration: none; padding: 8px 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+    .lang-link:hover { background: rgba(255, 255, 255, 0.55); }
+    .lang-link svg { width: 16px; height: 16px; }
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(2.3rem, 5.5vw, 3.6rem);
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      overflow-wrap: break-word;
+      hyphens: auto;
+    }
+    .lead { font-size: 1.2rem; color: var(--ink-soft); margin: 0 0 28px; max-width: 30em; }
+    .badge { display: inline-block; margin-left: -12px; }
+    .badge img { width: 220px; height: auto; }
+    .cta-note { font: 14px/1.4 system-ui, sans-serif; color: var(--ink-soft); margin-top: 4px; }
+    .phone {
+      border-radius: 28px;
+      box-shadow: 0 18px 40px rgba(60, 35, 10, 0.28);
+      overflow: hidden;
+      background: var(--paper);
+    }
+    .hero .phone { position: relative; z-index: 1; max-width: 320px; margin: 0 auto; transform: rotate(2deg); }
+
+    /* Sections */
+    section { padding: 72px 0; }
+    h2 { font-size: clamp(1.7rem, 3.6vw, 2.3rem); line-height: 1.2; margin: 0 0 12px; }
+    .intro { color: var(--ink-soft); max-width: 36em; margin: 0 0 40px; }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      list-style: none; padding: 0; margin: 0;
+    }
+    .steps h3 { font-size: 1.2rem; margin: 20px 0 6px; }
+    .steps p { margin: 0; color: var(--ink-soft); font-size: 1rem; }
+    .steps .phone { max-width: 260px; }
+
+    .features { background: #efe4d1; }
+    .feature {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      align-items: center;
+      margin-bottom: 64px;
+    }
+    .feature:last-child { margin-bottom: 0; }
+    .feature:nth-child(even) { grid-template-columns: 1fr 260px; }
+    .feature:nth-child(even) .phone { order: 2; }
+    .feature h3 { font-size: 1.5rem; margin: 0 0 10px; }
+    .feature p { margin: 0 0 10px; }
+
+    .get { text-align: center; }
+    .get .intro { margin: 0 auto 20px; }
+    .get .badge { margin-left: 0; }
+    .facts {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px;
+      list-style: none; padding: 0; margin: 32px 0 0;
+      font: 15px/1 system-ui, sans-serif; color: var(--ink-soft);
+    }
+    .facts li { padding: 10px 16px; border: 1px solid #dccbb0; border-radius: 999px; }
+
+    footer {
+      padding: 32px 0 48px;
+      border-top: 1px solid #e2d4bc;
+      font: 14px/1.6 system-ui, sans-serif;
+      color: var(--ink-soft);
+    }
+    footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 8px; }
+    .langs { margin: 16px 0; }
+    .langs a[aria-current] { color: var(--ink); font-weight: 600; text-decoration: none; }
+
+    @media (max-width: 760px) {
+      .hero { padding-top: 32px; }
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero .phone { max-width: 260px; transform: none; }
+      .steps { grid-template-columns: 1fr; }
+      .steps li { display: grid; grid-template-columns: 120px 1fr; gap: 20px; align-items: center; }
+      .steps .phone { max-width: 100%; border-radius: 14px; }
+      .steps h3 { margin-top: 0; }
+      .feature, .feature:nth-child(even) { grid-template-columns: 1fr; gap: 24px; }
+      .feature:nth-child(even) .phone { order: 0; }
+      .feature .phone { max-width: 240px; margin: 0 auto; }
+      section { padding: 56px 0; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="topbar">
+        <div class="brand"><img src="../img/icon-192.png" alt="" width="44" height="44">Page67</div>
+        <a class="lang-link" href="#languages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>Português (Brasil)</a>
+      </div>
+      <h1>Histórias que vale a pena desenterrar.</h1>
+      <p class="lead">Page67 é um leitor de e-books para Android com areia caindo. As palavras estão lá, só estão enterradas. Afaste a areia com o dedo, encontre gemas escondidas e continue lendo.</p>
+      <a class="badge" href="https://play.google.com/store/apps/details?id=com.page67.reader&amp;hl=pt-BR">
+        <img src="../img/pt-br/google-play-badge.png"
+             alt="Disponível no Google Play" width="646" height="250"></a>
+      <p class="cta-note">Grátis, sem anúncios, sem conta.</p>
+    </div>
+    <img class="phone" src="../img/dig.webp" width="540" height="960"
+         alt="Uma página de Sherlock Holmes no Page67, com a metade de baixo enterrada em areia dourada, em parte escavada para revelar as palavras">
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap">
+      <h2>Cada página é uma pequena escavação</h2>
+      <p class="intro">Deslizar o dedo serve para escavar, então você vira as páginas com os controles na tela ou com os botões de volume. O Page67 lembra onde você parou e quais trechos você já desenterrou.</p>
+      <ol class="steps">
+        <li>
+          <img class="phone" src="../img/page-number.webp" width="540" height="960" loading="lazy"
+               alt="O número de página 67, feito de areia, sobre o começo de The Redheaded League">
+          <div>
+            <h3>1. Vire a página</h3>
+            <p>O número dela surge em grãos de areia, fica suspenso por um instante e depois desaba sobre o monte.</p>
+          </div>
+        </li>
+        <li>
+          <img class="phone" src="../img/dig-close.webp" width="540" height="960" loading="lazy"
+               alt="Close da borda da areia: grãos afastados das linhas de texto que um dedo revelou">
+          <div>
+            <h3>2. Desenterre as palavras</h3>
+            <p>A areia só some onde o seu dedo toca. Libere o quanto precisar para continuar lendo.</p>
+          </div>
+        </li>
+        <li>
+          <img class="phone" src="../img/pt-br/gems.webp" width="540" height="960" loading="lazy"
+               alt="A loja de gemas: âmbar, safiras e rubis juntados, e melhorias de leitura">
+          <div>
+            <h3>3. Encontre gemas</h3>
+            <p>Âmbar, safiras e rubis se escondem na areia. Gaste-os em melhorias de leitura, estilos de marcador, paletas de areia e rastros de escavação.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="wrap">
+      <div class="feature">
+        <img class="phone" src="../img/pt-br/library.webp" width="540" height="960" loading="lazy"
+             alt="A biblioteca: seis capas com o progresso de leitura e as gemas encontradas em cada livro">
+        <div>
+          <h3>Traga seus próprios livros</h3>
+          <p>Importe arquivos EPUB, FB2, FB2.ZIP e TXT sem DRM do seu celular ou abra-os direto de outro app. Sua biblioteca mostra quanto você já leu e as gemas que cada livro rendeu.</p>
+          <p>Para começar, vêm incluídos Sherlock Holmes e um trecho de Alice no País das Maravilhas, ambos em inglês.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <img class="phone" src="../img/pt-br/free-books.webp" width="540" height="960" loading="lazy"
+             alt="O catálogo de livros grátis com um campo de busca e uma lista de títulos do Project Gutenberg">
+        <div>
+          <h3>Livros clássicos grátis</h3>
+          <p>Explore por idioma o catálogo integrado de livros do Project Gutenberg, pesquise nele e baixe com um toque. Os livros importados e baixados podem ser lidos offline.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <img class="phone" src="../img/pt-br/settings.webp" width="540" height="960" loading="lazy"
+             alt="Configurações de leitura: seis temas, fontes, tamanho do texto, espaçamento entre linhas e margens">
+        <div>
+          <h3>Deixe a página do seu jeito</h3>
+          <p>Seis temas de leitura, quatro fontes, tamanho do texto, espaçamento entre linhas, margens, justificação, hifenização e brilho. O sumário, os marcadores, a busca no texto e o histórico de saltos ajudam a reencontrar um trecho.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <img class="phone" src="../img/night.webp" width="540" height="960" loading="lazy"
+             alt="Uma página de Sherlock Holmes parcialmente desenterrada no tema escuro Noite">
+        <div>
+          <h3>Confortável para os olhos à noite</h3>
+          <p>Os temas escuros também mudam a cor da areia, então o capítulo antes de dormir fica suave da primeira linha ao último grão.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="get" id="get">
+    <div class="wrap">
+      <h2>Comece a escavar</h2>
+      <p class="intro">O Page67 é grátis no Google Play. Abra seu primeiro livro em menos de um minuto ou escolha um clássico do catálogo.</p>
+      <a class="badge" href="https://play.google.com/store/apps/details?id=com.page67.reader&amp;hl=pt-BR">
+        <img src="../img/pt-br/google-play-badge.png"
+             alt="Disponível no Google Play" width="646" height="250"></a>
+      <ul class="facts">
+        <li>Android 8.0 ou mais recente</li>
+        <li>Sem anúncios</li>
+        <li>Sem conta</li>
+        <li>EPUB · FB2 · TXT</li>
+        <li>10 idiomas</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <nav>
+      <a href="https://play.google.com/store/apps/details?id=com.page67.reader&amp;hl=pt-BR">Google Play</a>
+      <a href="https://zlum.github.io/page67-catalog/privacy.html">Política de privacidade</a>
+      <a href="mailto:mr.zlum@gmail.com?subject=Page67">Contato</a>
+    </nav>
+    <nav class="langs" id="languages" aria-label="Idiomas">
+      <a href="../" hreflang="en" lang="en">English</a>
+      <a href="../de/" hreflang="de" lang="de">Deutsch</a>
+      <a href="../el/" hreflang="el" lang="el">Ελληνικά</a>
+      <a href="../es/" hreflang="es" lang="es">Español</a>
+      <a href="../fr/" hreflang="fr" lang="fr">Français</a>
+      <a href="../id/" hreflang="id" lang="id">Bahasa Indonesia</a>
+      <a href="../pt-br/" hreflang="pt-BR" lang="pt-BR" aria-current="page">Português (Brasil)</a>
+      <a href="../ro/" hreflang="ro" lang="ro">Română</a>
+      <a href="../ru/" hreflang="ru" lang="ru">Русский</a>
+      <a href="../uk/" hreflang="uk" lang="uk">Українська</a>
+    </nav>
+    <p>Os títulos do Project Gutenberg estão em domínio público nos Estados Unidos; verifique as leis do seu país antes de baixar. O Page67 não tem afiliação com o Project Gutenberg. Doações opcionais pelo Google Play apoiam o app. Google Play e o logotipo do Google Play são marcas registradas da Google LLC.</p>
+  </div>
+</footer>
+
+</body>
+</html>

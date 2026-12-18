@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page67 — читалка для Android з падаючим піском (EPUB, FB2, TXT)</title>
+  <meta name="description" content="Page67 — читалка електронних книг для Android без реклами, у якій кожна сторінка наполовину засипана піском. Відкопуй слова пальцем, знаходь заховані самоцвіти й читай власні книги EPUB, FB2 і TXT або тисячі безкоштовних класичних книг.">
+  <link rel="canonical" href="https://page67.app/uk/">
+  <link rel="alternate" hreflang="en" href="https://page67.app/">
+  <link rel="alternate" hreflang="de" href="https://page67.app/de/">
+  <link rel="alternate" hreflang="el" href="https://page67.app/el/">
+  <link rel="alternate" hreflang="es" href="https://page67.app/es/">
+  <link rel="alternate" hreflang="fr" href="https://page67.app/fr/">
+  <link rel="alternate" hreflang="id" href="https://page67.app/id/">
+  <link rel="alternate" hreflang="pt-BR" href="https://page67.app/pt-br/">
+  <link rel="alternate" hreflang="ro" href="https://page67.app/ro/">
+  <link rel="alternate" hreflang="ru" href="https://page67.app/ru/">
+  <link rel="alternate" hreflang="uk" href="https://page67.app/uk/">
+  <link rel="alternate" hreflang="x-default" href="https://page67.app/">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../img/icon-192.png">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+  <meta name="theme-color" content="#f3c46e">
+  <meta name="google-play-app" content="app-id=com.page67.reader">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Page67">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:title" content="Page67 — історії, до яких варто докопатися">
+  <meta property="og:description" content="Читалка з падаючим піском. Відкопуй слова й знаходь заховані самоцвіти.">
+  <meta property="og:image" content="https://page67.app/../img/uk/og.jpg">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="500">
+  <meta property="og:image:alt" content="Значок Page67 і сторінка книги, наполовину засипана золотистим піском">
+  <meta property="og:url" content="https://page67.app/uk/">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MobileApplication",
+    "name": "Page67",
+    "operatingSystem": "Android 8.0 і новіші",
+    "applicationCategory": "EntertainmentApplication",
+    "description": "Читалка з падаючим піском. Кожна сторінка наполовину засипана піском: відкопуй слова пальцем і знаходь заховані самоцвіти. Відкриває книги EPUB, FB2, FB2.ZIP і TXT без DRM та завантажує безкоштовні класичні книги з Project Gutenberg.",
+    "url": "https://page67.app/uk/",
+    "image": "https://page67.app/img/uk/og.jpg",
+    "screenshot": "https://page67.app/img/dig.webp",
+    "inLanguage": [
+      "en",
+      "de",
+      "el",
+      "es",
+      "fr",
+      "id",
+      "pt-BR",
+      "ro",
+      "ru",
+      "uk"
+    ],
+    "installUrl": "https://play.google.com/store/apps/details?id=com.page67.reader",
+    "downloadUrl": "https://play.google.com/store/apps/details?id=com.page67.reader",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <style>
+    /* Literata (SIL OFL, fonts/OFL.txt), the app's reading font, subset to Latin */
+    @font-face {
+      font-family: "Literata"; font-style: normal; font-weight: 400; font-display: swap;
+      src: url("../fonts/literata-regular.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Literata"; font-style: normal; font-weight: 700; font-display: swap;
+      src: url("../fonts/literata-bold.woff2") format("woff2");
+    }
+    :root {
+      --ink: #3a2a1a;
+      --ink-soft: #6b5440;
+      --paper: #f6efe3;
+      --gold-top: #f5cd7a;
+      --gold-bottom: #e8a94e;
+      --sand: #b79b68;
+      --accent: #8a5a22;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 18px/1.6 "Literata", Georgia, "Times New Roman", serif;
+    }
+    a { color: var(--accent); }
+    img { display: block; max-width: 100%; height: auto; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+    /* Hero: the feature graphic's gold, with a sand bank along the bottom */
+    .hero {
+      position: relative;
+      background: linear-gradient(var(--gold-top), var(--gold-bottom));
+      padding: 56px 0 120px;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 90px;
+      background: url("../img/sand.png") repeat-x bottom / auto 90px;
+      image-rendering: pixelated;
+    }
+    .hero .wrap {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      font: 600 20px/1 system-ui, sans-serif;
+      color: var(--ink);
+    }
+    .brand img { width: 44px; height: 44px; border-radius: 10px; }
+    .lang-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      font: 15px/1 system-ui, sans-serif; color: var(--ink);
+      text-decoration: none; padding: 8px 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+    .lang-link:hover { background: rgba(255, 255, 255, 0.55); }
+    .lang-link svg { width: 16px; height: 16px; }
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(2.3rem, 5.5vw, 3.6rem);
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      overflow-wrap: break-word;
+      hyphens: auto;
+    }
+    .lead { font-size: 1.2rem; color: var(--ink-soft); margin: 0 0 28px; max-width: 30em; }
+    .badge { display: inline-block; margin-left: -12px; }
+    .badge img { width: 220px; height: auto; }
+    .cta-note { font: 14px/1.4 system-ui, sans-serif; color: var(--ink-soft); margin-top: 4px; }
+    .phone {
+      border-radius: 28px;
+      box-shadow: 0 18px 40px rgba(60, 35, 10, 0.28);
+      overflow: hidden;
+      background: var(--paper);
+    }
+    .hero .phone { position: relative; z-index: 1; max-width: 320px; margin: 0 auto; transform: rotate(2deg); }
+
+    /* Sections */
+    section { padding: 72px 0; }
+    h2 { font-size: clamp(1.7rem, 3.6vw, 2.3rem); line-height: 1.2; margin: 0 0 12px; }
+    .intro { color: var(--ink-soft); max-width: 36em; margin: 0 0 40px; }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      list-style: none; padding: 0; margin: 0;
+    }
+    .steps h3 { font-size: 1.2rem; margin: 20px 0 6px; }
+    .steps p { margin: 0; color: var(--ink-soft); font-size: 1rem; }
+    .steps .phone { max-width: 260px; }
+
+    .features { background: #efe4d1; }
+    .feature {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      align-items: center;
+      margin-bottom: 64px;
+    }
+    .feature:last-child { margin-bottom: 0; }
+    .feature:nth-child(even) { grid-template-columns: 1fr 260px; }
+    .feature:nth-child(even) .phone { order: 2; }
+    .feature h3 { font-size: 1.5rem; margin: 0 0 10px; }
+    .feature p { margin: 0 0 10px; }
+
+    .get { text-align: center; }
+    .get .intro { margin: 0 auto 20px; }
+    .get .badge { margin-left: 0; }
+    .facts {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px;
+      list-style: none; padding: 0; margin: 32px 0 0;
+      font: 15px/1 system-ui, sans-serif; color: var(--ink-soft);
+    }
+    .facts li { padding: 10px 16px; border: 1px solid #dccbb0; border-radius: 999px; }
+
+    footer {
+      padding: 32px 0 48px;
+      border-top: 1px solid #e2d4bc;
+      font: 14px/1.6 system-ui, sans-serif;
+      color: var(--ink-soft);
+    }
+    footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 8px; }
+    .langs { margin: 16px 0; }
+    .langs a[aria-current] { color: var(--ink); font-weight: 600; text-decoration: none; }
+
+    @media (max-width: 760px) {
+      .hero { padding-top: 32px; }
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero .phone { max-width: 260px; transform: none; }
+      .steps { grid-template-columns: 1fr; }
+      .steps li { display: grid; grid-template-columns: 120px 1fr; gap: 20px; align-items: center; }
+      .steps .phone { max-width: 100%; border-radius: 14px; }
+      .steps h3 { margin-top: 0; }
+      .feature, .feature:nth-child(even) { grid-template-columns: 1fr; gap: 24px; }
+      .feature:nth-child(even) .phone { order: 0; }
+      .feature .phone { max-width: 240px; margin: 0 auto; }
+      section { padding: 56px 0; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="topbar">
+        <div class="brand"><img src="../img/icon-192.png" alt="" width="44" height="44">Page67</div>
+        <a class="lang-link" href="#languages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>Українська</a>
+      </div>
+      <h1>Історії, до яких варто докопатися.</h1>
+      <p class="lead">Page67 — читалка для Android з падаючим піском. Слова нікуди не зникли, вони просто засипані. Змети пісок пальцем, знайди заховані самоцвіти й читай далі.</p>
+      <a class="badge" href="https://play.google.com/store/apps/details?id=com.page67.reader&amp;hl=uk">
+        <img src="../img/uk/google-play-badge.png"
+             alt="Завантажити з Google Play" width="646" height="250"></a>
+      <p class="cta-note">Безкоштовно, без реклами, без облікового запису.</p>
+    </div>
+    <img class="phone" src="../img/dig.webp" width="540" height="960"
+         alt="Сторінка «Шерлока Голмса» в Page67: нижня половина засипана золотистим піском, частково розкопаним, тож видно слова">
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap">
+      <h2>Кожна сторінка — маленькі розкопки</h2>
+      <p class="intro">Свайпи потрібні, щоб копати, тому сторінки гортаються кнопками на екрані або клавішами гучності. Page67 пам’ятає місце читання й уже розчищені уривки.</p>
+      <ol class="steps">
+        <li>
+          <img class="phone" src="../img/page-number.webp" width="540" height="960" loading="lazy"
+               alt="Номер сторінки 67 з піску над початком оповідання «Спілка рудих»">
+          <div>
+            <h3>1. Перегорни сторінку</h3>
+            <p>Її номер складеться з піщинок, на мить зависне, а потім обвалиться на купу.</p>
+          </div>
+        </li>
+        <li>
+          <img class="phone" src="../img/dig-close.webp" width="540" height="960" loading="lazy"
+               alt="Край піску великим планом: піщинки відсунуті від рядків, які відкрив палець">
+          <div>
+            <h3>2. Відкопуй слова</h3>
+            <p>Пісок зникає лише там, де його торкається палець. Розчисти стільки, скільки потрібно, щоб читати далі.</p>
+          </div>
+        </li>
+        <li>
+          <img class="phone" src="../img/uk/gems.webp" width="540" height="960" loading="lazy"
+               alt="Крамниця самоцвітів: зібрані бурштин, сапфіри й рубіни та покращення для читання">
+          <div>
+            <h3>3. Знаходь самоцвіти</h3>
+            <p>Під піском ховаються бурштин, сапфіри й рубіни. Витрачай їх на покращення для читання, стилі закладок, палітри піску та сліди розкопок.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="wrap">
+      <div class="feature">
+        <img class="phone" src="../img/uk/library.webp" width="540" height="960" loading="lazy"
+             alt="Бібліотека: шість обкладинок із прогресом читання й самоцвітами, знайденими в кожній книзі">
+        <div>
+          <h3>Власні книги</h3>
+          <p>Імпортуй файли EPUB, FB2, FB2.ZIP і TXT без DRM з телефона або відкривай їх просто з іншого застосунку. Бібліотека показує, скільки ти прочитав і які самоцвіти знайшов у кожній книзі.</p>
+          <p>Для початку в застосунку є «Пригоди Шерлока Голмса» та уривок з «Аліси в Країні Див», обидві книги англійською.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <img class="phone" src="../img/uk/free-books.webp" width="540" height="960" loading="lazy"
+             alt="Каталог безкоштовних книг із полем пошуку та списком книг Project Gutenberg">
+        <div>
+          <h3>Тисячі безкоштовних класичних книг</h3>
+          <p>Переглядай вбудований каталог книг Project Gutenberg за мовами, шукай у ньому й завантажуй одним дотиком. Імпортовані й завантажені книги можна читати без інтернету.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <img class="phone" src="../img/uk/settings.webp" width="540" height="960" loading="lazy"
+             alt="Налаштування читання: шість тем, шрифти, розмір тексту, міжрядковий інтервал і поля">
+        <div>
+          <h3>Сторінка за твоїм смаком</h3>
+          <p>Шість тем, чотири шрифти, розмір тексту, міжрядковий інтервал, поля, вирівнювання за шириною, перенесення та яскравість. Зміст, закладки, пошук у тексті й історія переходів допоможуть знову знайти потрібний уривок.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <img class="phone" src="../img/night.webp" width="540" height="960" loading="lazy"
+             alt="Частково розчищена сторінка «Шерлока Голмса» в темній темі «Ніч»">
+        <div>
+          <h3>Береже очі вночі</h3>
+          <p>Темні теми перефарбовують і пісок, тож розділ перед сном залишається приглушеним від першого рядка до останньої піщинки.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="get" id="get">
+    <div class="wrap">
+      <h2>Почни копати</h2>
+      <p class="intro">Page67 безкоштовно в Google Play. Відкрий першу книгу менш ніж за хвилину або вибери класику в каталозі.</p>
+      <a class="badge" href="https://play.google.com/store/apps/details?id=com.page67.reader&amp;hl=uk">
+        <img src="../img/uk/google-play-badge.png"
+             alt="Завантажити з Google Play" width="646" height="250"></a>
+      <ul class="facts">
+        <li>Android 8.0 і новіші</li>
+        <li>Без реклами</li>
+        <li>Без облікового запису</li>
+        <li>EPUB · FB2 · TXT</li>
+        <li>10 мов</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <nav>
+      <a href="https://play.google.com/store/apps/details?id=com.page67.reader&amp;hl=uk">Google Play</a>
+      <a href="https://zlum.github.io/page67-catalog/privacy.html">Політика конфіденційності</a>
+      <a href="mailto:mr.zlum@gmail.com?subject=Page67">Зв’язатися</a>
+    </nav>
+    <nav class="langs" id="languages" aria-label="Мови">
+      <a href="../" hreflang="en" lang="en">English</a>
+      <a href="../de/" hreflang="de" lang="de">Deutsch</a>
+      <a href="../el/" hreflang="el" lang="el">Ελληνικά</a>
+      <a href="../es/" hreflang="es" lang="es">Español</a>
+      <a href="../fr/" hreflang="fr" lang="fr">Français</a>
+      <a href="../id/" hreflang="id" lang="id">Bahasa Indonesia</a>
+      <a href="../pt-br/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a>
+      <a href="../ro/" hreflang="ro" lang="ro">Română</a>
+      <a href="../ru/" hreflang="ru" lang="ru">Русский</a>
+      <a href="../uk/" hreflang="uk" lang="uk" aria-current="page">Українська</a>
+    </nav>
+    <p>Книги Project Gutenberg є суспільним надбанням у США; перед завантаженням перевір закони своєї країни. Page67 не пов’язаний із Project Gutenberg. Застосунок підтримують добровільні пожертви через Google Play. Google Play і логотип Google Play є торговельними марками Google LLC.</p>
+  </div>
+</footer>
+
+</body>
+</html>

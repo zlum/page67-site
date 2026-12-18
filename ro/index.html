@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page67 – cititor de cărți electronice pentru Android cu nisip care cade (EPUB, FB2, TXT)</title>
+  <meta name="description" content="Page67 este un cititor de cărți electronice pentru Android, fără reclame, în care fiecare pagină e pe jumătate îngropată în nisip. Dezgroapă cuvintele cu degetul, găsește pietre prețioase ascunse și citește-ți cărțile EPUB, FB2 și TXT sau mii de clasici gratuiți.">
+  <link rel="canonical" href="https://page67.app/ro/">
+  <link rel="alternate" hreflang="en" href="https://page67.app/">
+  <link rel="alternate" hreflang="de" href="https://page67.app/de/">
+  <link rel="alternate" hreflang="el" href="https://page67.app/el/">
+  <link rel="alternate" hreflang="es" href="https://page67.app/es/">
+  <link rel="alternate" hreflang="fr" href="https://page67.app/fr/">
+  <link rel="alternate" hreflang="id" href="https://page67.app/id/">
+  <link rel="alternate" hreflang="pt-BR" href="https://page67.app/pt-br/">
+  <link rel="alternate" hreflang="ro" href="https://page67.app/ro/">
+  <link rel="alternate" hreflang="ru" href="https://page67.app/ru/">
+  <link rel="alternate" hreflang="uk" href="https://page67.app/uk/">
+  <link rel="alternate" hreflang="x-default" href="https://page67.app/">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../img/icon-192.png">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+  <link rel="preload" href="../fonts/literata-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="theme-color" content="#f3c46e">
+  <meta name="google-play-app" content="app-id=com.page67.reader">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Page67">
+  <meta property="og:locale" content="ro_RO">
+  <meta property="og:title" content="Page67 – povești care merită dezgropate">
+  <meta property="og:description" content="Un cititor de cărți electronice cu nisip care cade. Dezgroapă cuvintele și descoperă pietre prețioase ascunse.">
+  <meta property="og:image" content="https://page67.app/../img/ro/og.jpg">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="500">
+  <meta property="og:image:alt" content="Pictograma Page67 și o pagină de carte pe jumătate îngropată în nisip auriu">
+  <meta property="og:url" content="https://page67.app/ro/">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MobileApplication",
+    "name": "Page67",
+    "operatingSystem": "Android 8.0 sau mai nou",
+    "applicationCategory": "EntertainmentApplication",
+    "description": "Un cititor de cărți electronice cu nisip care cade. Fiecare pagină e pe jumătate îngropată în nisip: dezgroapă cuvintele cu degetul și găsește pietre prețioase ascunse. Citește cărți EPUB, FB2, FB2.ZIP și TXT fără DRM și descarcă clasici gratuiți de la Project Gutenberg.",
+    "url": "https://page67.app/ro/",
+    "image": "https://page67.app/img/ro/og.jpg",
+    "screenshot": "https://page67.app/img/dig.webp",
+    "inLanguage": [
+      "en",
+      "de",
+      "el",
+      "es",
+      "fr",
+      "id",
+      "pt-BR",
+      "ro",
+      "ru",
+      "uk"
+    ],
+    "installUrl": "https://play.google.com/store/apps/details?id=com.page67.reader",
+    "downloadUrl": "https://play.google.com/store/apps/details?id=com.page67.reader",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <style>
+    /* Literata (SIL OFL, fonts/OFL.txt), the app's reading font, subset to Latin */
+    @font-face {
+      font-family: "Literata"; font-style: normal; font-weight: 400; font-display: swap;
+      src: url("../fonts/literata-regular.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Literata"; font-style: normal; font-weight: 700; font-display: swap;
+      src: url("../fonts/literata-bold.woff2") format("woff2");
+    }
+    :root {
+      --ink: #3a2a1a;
+      --ink-soft: #6b5440;
+      --paper: #f6efe3;
+      --gold-top: #f5cd7a;
+      --gold-bottom: #e8a94e;
+      --sand: #b79b68;
+      --accent: #8a5a22;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 18px/1.6 "Literata", Georgia, "Times New Roman", serif;
+    }
+    a { color: var(--accent); }
+    img { display: block; max-width: 100%; height: auto; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+    /* Hero: the feature graphic's gold, with a sand bank along the bottom */
+    .hero {
+      position: relative;
+      background: linear-gradient(var(--gold-top), var(--gold-bottom));
+      padding: 56px 0 120px;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 90px;
+      background: url("../img/sand.png") repeat-x bottom / auto 90px;
+      image-rendering: pixelated;
+    }
+    .hero .wrap {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      font: 600 20px/1 system-ui, sans-serif;
+      color: var(--ink);
+    }
+    .brand img { width: 44px; height: 44px; border-radius: 10px; }
+    .lang-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      font: 15px/1 system-ui, sans-serif; color: var(--ink);
+      text-decoration: none; padding: 8px 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+    .lang-link:hover { background: rgba(255, 255, 255, 0.55); }
+    .lang-link svg { width: 16px; height: 16px; }
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(2.3rem, 5.5vw, 3.6rem);
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      overflow-wrap: break-word;
+      hyphens: auto;
+    }
+    .lead { font-size: 1.2rem; color: var(--ink-soft); margin: 0 0 28px; max-width: 30em; }
+    .badge { display: inline-block; margin-left: -12px; }
+    .badge img { width: 220px; height: auto; }
+    .cta-note { font: 14px/1.4 system-ui, sans-serif; color: var(--ink-soft); margin-top: 4px; }
+    .phone {
+      border-radius: 28px;
+      box-shadow: 0 18px 40px rgba(60, 35, 10, 0.28);
+      overflow: hidden;
+      background: var(--paper);
+    }
+    .hero .phone { position: relative; z-index: 1; max-width: 320px; margin: 0 auto; transform: rotate(2deg); }
+
+    /* Sections */
+    section { padding: 72px 0; }
+    h2 { font-size: clamp(1.7rem, 3.6vw, 2.3rem); line-height: 1.2; margin: 0 0 12px; }
+    .intro { color: var(--ink-soft); max-width: 36em; margin: 0 0 40px; }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      list-style: none; padding: 0; margin: 0;
+    }
+    .steps h3 { font-size: 1.2rem; margin: 20px 0 6px; }
+    .steps p { margin: 0; color: var(--ink-soft); font-size: 1rem; }
+    .steps .phone { max-width: 260px; }
+
+    .features { background: #efe4d1; }
+    .feature {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      align-items: center;
+      margin-bottom: 64px;
+    }
+    .feature:last-child { margin-bottom: 0; }
+    .feature:nth-child(even) { grid-template-columns: 1fr 260px; }
+    .feature:nth-child(even) .phone { order: 2; }
+    .feature h3 { font-size: 1.5rem; margin: 0 0 10px; }
+    .feature p { margin: 0 0 10px; }
+
+    .get { text-align: center; }
+    .get .intro { margin: 0 auto 20px; }
+    .get .badge { margin-left: 0; }
+    .facts {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px;
+      list-style: none; padding: 0; margin: 32px 0 0;
+      font: 15px/1 system-ui, sans-serif; color: var(--ink-soft);
+    }
+    .facts li { padding: 10px 16px; border: 1px solid #dccbb0; border-radius: 999px; }
+
+    footer {
+      padding: 32px 0 48px;
+      border-top: 1px solid #e2d4bc;
+      font: 14px/1.6 system-ui, sans-serif;
+      color: var(--ink-soft);
+    }
+    footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 8px; }
+    .langs { margin: 16px 0; }
+    .langs a[aria-current] { color: var(--ink); font-weight: 600; text-decoration: none; }
+
+    @media (max-width: 760px) {
+      .hero { padding-top: 32px; }
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero .phone { max-width: 260px; transform: none; }
+      .steps { grid-template-columns: 1fr; }
+      .steps li { display: grid; grid-template-columns: 120px 1fr; gap: 20px; align-items: center; }
+      .steps .phone { max-width: 100%; border-radius: 14px; }
+      .steps h3 { margin-top: 0; }
+      .feature, .feature:nth-child(even) { grid-template-columns: 1fr; gap: 24px; }
+      .feature:nth-child(even) .phone { order: 0; }
+      .feature .phone { max-width: 240px; margin: 0 auto; }
+      section { padding: 56px 0; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="topbar">
+        <div class="brand"><img src="../img/icon-192.png" alt="" width="44" height="44">Page67</div>
+        <a class="lang-link" href="#languages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>Română</a>
+      </div>
+      <h1>Povești care merită dezgropate.</h1>
+      <p class="lead">Page67 este un cititor de cărți electronice pentru Android cu nisip care cade. Cuvintele sunt acolo, doar că sunt îngropate. Dă nisipul la o parte cu degetul, găsește pietre prețioase ascunse și citește mai departe.</p>
+      <a class="badge" href="https://play.google.com/store/apps/details?id=com.page67.reader&amp;hl=ro">
+        <img src="../img/ro/google-play-badge.png"
+             alt="Descarcă de pe Google Play" width="646" height="250"></a>
+      <p class="cta-note">Gratuit, fără reclame, fără cont.</p>
+    </div>
+    <img class="phone" src="../img/dig.webp" width="540" height="960"
+         alt="O pagină din Sherlock Holmes în Page67, cu jumătatea de jos îngropată în nisip auriu, săpat parțial ca să se vadă cuvintele">
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap">
+      <h2>Fiecare pagină e o mică săpătură</h2>
+      <p class="intro">Glisarea e pentru săpat, așa că paginile se întorc cu butoanele de pe ecran sau cu tastele de volum. Page67 ține minte unde ai rămas și ce pasaje ai dezgropat deja.</p>
+      <ol class="steps">
+        <li>
+          <img class="phone" src="../img/page-number.webp" width="540" height="960" loading="lazy"
+               alt="Numărul de pagină 67, făcut din nisip, deasupra începutului din The Redheaded League">
+          <div>
+            <h3>1. Întoarce pagina</h3>
+            <p>Numărul ei se formează din grăunțe de nisip, plutește o clipă, apoi se prăbușește peste grămadă.</p>
+          </div>
+        </li>
+        <li>
+          <img class="phone" src="../img/dig-close.webp" width="540" height="960" loading="lazy"
+               alt="Prim-plan cu marginea nisipului: grăunțe date la o parte de pe rândurile de text descoperite cu degetul">
+          <div>
+            <h3>2. Dezgroapă cuvintele</h3>
+            <p>Nisipul dispare doar unde îl atinge degetul tău. Curăță cât îți trebuie ca să citești mai departe.</p>
+          </div>
+        </li>
+        <li>
+          <img class="phone" src="../img/ro/gems.webp" width="540" height="960" loading="lazy"
+               alt="Magazinul de pietre prețioase: chihlimbar, safire și rubine adunate, plus îmbunătățiri de lectură">
+          <div>
+            <h3>3. Găsește pietre prețioase</h3>
+            <p>Chihlimbarul, safirele și rubinele se ascund sub nisip. Cheltuie-le pe îmbunătățiri de lectură, stiluri de semn de carte, palete de nisip și urme de săpat.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="wrap">
+      <div class="feature">
+        <img class="phone" src="../img/ro/library.webp" width="540" height="960" loading="lazy"
+             alt="Biblioteca: șase coperte cu progresul lecturii și pietrele prețioase găsite în fiecare carte">
+        <div>
+          <h3>Adu-ți propriile cărți</h3>
+          <p>Importă fișiere EPUB, FB2, FB2.ZIP și TXT fără DRM de pe telefon sau deschide-le direct din altă aplicație. Biblioteca îți arată cât ai citit și ce pietre prețioase ți-a dat fiecare carte.</p>
+          <p>Ca să începi, sunt incluse Sherlock Holmes și un fragment din Alice în Țara Minunilor, ambele în engleză.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <img class="phone" src="../img/ro/free-books.webp" width="540" height="960" loading="lazy"
+             alt="Catalogul de cărți gratuite, cu un câmp de căutare și o listă de titluri Project Gutenberg">
+        <div>
+          <h3>Mii de clasici gratuiți</h3>
+          <p>Răsfoiește după limbă catalogul integrat de cărți Project Gutenberg, caută în el și descarcă cu o atingere. Cărțile importate și descărcate se citesc offline.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <img class="phone" src="../img/ro/settings.webp" width="540" height="960" loading="lazy"
+             alt="Setările de lectură: șase teme, fonturi, mărimea textului, spațierea rândurilor și marginile">
+        <div>
+          <h3>Fă pagina a ta</h3>
+          <p>Șase teme de lectură, patru fonturi, mărimea textului, spațierea rândurilor, margini, aliniere stânga-dreapta, despărțire în silabe și luminozitate. Cuprinsul, semnele de carte, căutarea în text și istoricul salturilor te ajută să regăsești un pasaj.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <img class="phone" src="../img/night.webp" width="540" height="960" loading="lazy"
+             alt="O pagină din Sherlock Holmes parțial dezgropată, în tema întunecată Noapte">
+        <div>
+          <h3>Blând cu ochii noaptea</h3>
+          <p>Temele întunecate recolorează și nisipul, așa că un capitol înainte de culcare rămâne estompat de la primul rând până la ultimul grăunte.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="get" id="get">
+    <div class="wrap">
+      <h2>Începe să sapi</h2>
+      <p class="intro">Page67 este gratuit pe Google Play. Deschide-ți prima carte în mai puțin de un minut sau alege un clasic din catalog.</p>
+      <a class="badge" href="https://play.google.com/store/apps/details?id=com.page67.reader&amp;hl=ro">
+        <img src="../img/ro/google-play-badge.png"
+             alt="Descarcă de pe Google Play" width="646" height="250"></a>
+      <ul class="facts">
+        <li>Android 8.0 sau mai nou</li>
+        <li>Fără reclame</li>
+        <li>Fără cont</li>
+        <li>EPUB · FB2 · TXT</li>
+        <li>10 limbi</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <nav>
+      <a href="https://play.google.com/store/apps/details?id=com.page67.reader&amp;hl=ro">Google Play</a>
+      <a href="https://zlum.github.io/page67-catalog/privacy.html">Politica de confidențialitate</a>
+      <a href="mailto:mr.zlum@gmail.com?subject=Page67">Contact</a>
+    </nav>
+    <nav class="langs" id="languages" aria-label="Limbi">
+      <a href="../" hreflang="en" lang="en">English</a>
+      <a href="../de/" hreflang="de" lang="de">Deutsch</a>
+      <a href="../el/" hreflang="el" lang="el">Ελληνικά</a>
+      <a href="../es/" hreflang="es" lang="es">Español</a>
+      <a href="../fr/" hreflang="fr" lang="fr">Français</a>
+      <a href="../id/" hreflang="id" lang="id">Bahasa Indonesia</a>
+      <a href="../pt-br/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a>
+      <a href="../ro/" hreflang="ro" lang="ro" aria-current="page">Română</a>
+      <a href="../ru/" hreflang="ru" lang="ru">Русский</a>
+      <a href="../uk/" hreflang="uk" lang="uk">Українська</a>
+    </nav>
+    <p>Titlurile Project Gutenberg sunt în domeniul public în SUA; verifică legile din țara ta înainte de a descărca. Page67 nu este afiliată cu Project Gutenberg. Donațiile opționale prin Google Play susțin aplicația. Google Play și sigla Google Play sunt mărci comerciale ale Google LLC.</p>
+  </div>
+</footer>
+
+</body>
+</html>

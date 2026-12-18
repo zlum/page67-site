@@ -7,6 +7,15 @@
   <meta name="description" content="Page67 is an ad-free ebook reader for Android where every page is half buried in sand. Dig out the words with your finger, find hidden gems, and read your own EPUB, FB2 and TXT books or thousands of free classics.">
   <link rel="canonical" href="https://page67.app/">
   <link rel="alternate" hreflang="en" href="https://page67.app/">
+  <link rel="alternate" hreflang="de" href="https://page67.app/de/">
+  <link rel="alternate" hreflang="el" href="https://page67.app/el/">
+  <link rel="alternate" hreflang="es" href="https://page67.app/es/">
+  <link rel="alternate" hreflang="fr" href="https://page67.app/fr/">
+  <link rel="alternate" hreflang="id" href="https://page67.app/id/">
+  <link rel="alternate" hreflang="pt-BR" href="https://page67.app/pt-br/">
+  <link rel="alternate" hreflang="ro" href="https://page67.app/ro/">
+  <link rel="alternate" hreflang="ru" href="https://page67.app/ru/">
+  <link rel="alternate" hreflang="uk" href="https://page67.app/uk/">
   <link rel="alternate" hreflang="x-default" href="https://page67.app/">
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
@@ -16,6 +25,7 @@
   <meta name="google-play-app" content="app-id=com.page67.reader">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Page67">
+  <meta property="og:locale" content="en_US">
   <meta property="og:title" content="Page67 – stories worth digging into">
   <meta property="og:description" content="An ebook reader with falling sand. Dig out the words and discover hidden gems.">
   <meta property="og:image" content="https://page67.app/img/og.jpg">
@@ -35,10 +45,25 @@
     "url": "https://page67.app/",
     "image": "https://page67.app/img/og.jpg",
     "screenshot": "https://page67.app/img/dig.webp",
-    "inLanguage": ["en", "de", "el", "es", "fr", "id", "pt", "ro", "ru", "uk"],
+    "inLanguage": [
+      "en",
+      "de",
+      "el",
+      "es",
+      "fr",
+      "id",
+      "pt-BR",
+      "ro",
+      "ru",
+      "uk"
+    ],
     "installUrl": "https://play.google.com/store/apps/details?id=com.page67.reader",
     "downloadUrl": "https://play.google.com/store/apps/details?id=com.page67.reader",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
   }
   </script>
   <style>
@@ -93,18 +118,28 @@
       gap: 40px;
       align-items: center;
     }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
     .brand {
       display: flex; align-items: center; gap: 12px;
       font: 600 20px/1 system-ui, sans-serif;
       color: var(--ink);
-      margin-bottom: 28px;
     }
     .brand img { width: 44px; height: 44px; border-radius: 10px; }
+    .lang-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      font: 15px/1 system-ui, sans-serif; color: var(--ink);
+      text-decoration: none; padding: 8px 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+    .lang-link:hover { background: rgba(255, 255, 255, 0.55); }
+    .lang-link svg { width: 16px; height: 16px; }
     h1 {
       margin: 0 0 16px;
       font-size: clamp(2.3rem, 5.5vw, 3.6rem);
       line-height: 1.08;
       letter-spacing: -0.01em;
+      overflow-wrap: break-word;
+      hyphens: auto;
     }
     .lead { font-size: 1.2rem; color: var(--ink-soft); margin: 0 0 28px; max-width: 30em; }
     .badge { display: inline-block; margin-left: -12px; }
@@ -162,7 +197,9 @@
       font: 14px/1.6 system-ui, sans-serif;
       color: var(--ink-soft);
     }
-    footer nav { display: flex; gap: 20px; margin-bottom: 8px; }
+    footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 8px; }
+    .langs { margin: 16px 0; }
+    .langs a[aria-current] { color: var(--ink); font-weight: 600; text-decoration: none; }
 
     @media (max-width: 760px) {
       .hero { padding-top: 32px; }
@@ -184,10 +221,13 @@
 <header class="hero">
   <div class="wrap">
     <div>
-      <div class="brand"><img src="img/icon-192.png" alt="" width="44" height="44">Page67</div>
+      <div class="topbar">
+        <div class="brand"><img src="img/icon-192.png" alt="" width="44" height="44">Page67</div>
+        <a class="lang-link" href="#languages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>English</a>
+      </div>
       <h1>Stories worth digging into.</h1>
-      <p class="lead">Page67 is an ebook reader for Android with falling sand. The words are there, they are just
-        buried. Brush the sand aside with your finger, find hidden gems, and carry on reading.</p>
+      <p class="lead">Page67 is an ebook reader for Android with falling sand. The words are there, they are just buried. Brush the sand aside with your finger, find hidden gems, and carry on reading.</p>
       <a class="badge" href="https://play.google.com/store/apps/details?id=com.page67.reader">
         <img src="img/google-play-badge.png"
              alt="Get it on Google Play" width="646" height="250"></a>
@@ -202,8 +242,7 @@
   <section>
     <div class="wrap">
       <h2>Every page is a little dig</h2>
-      <p class="intro">Swipes are for digging, so pages turn with the buttons or your phone's volume keys.
-        Page67 remembers where you stopped and which passages you have already cleared.</p>
+      <p class="intro">Swipes are for digging, so pages turn with the buttons or your phone&#x27;s volume keys. Page67 remembers where you stopped and which passages you have already cleared.</p>
       <ol class="steps">
         <li>
           <img class="phone" src="img/page-number.webp" width="540" height="960" loading="lazy"
@@ -215,7 +254,7 @@
         </li>
         <li>
           <img class="phone" src="img/dig-close.webp" width="540" height="960" loading="lazy"
-               alt="Close-up of the sand's edge: grains pulled back from lines of text a finger has uncovered">
+               alt="Close-up of the sand&#x27;s edge: grains pulled back from lines of text a finger has uncovered">
           <div>
             <h3>2. Dig out the words</h3>
             <p>Sand disappears only where your finger touches. Clear as much as you need to read on.</p>
@@ -226,8 +265,7 @@
                alt="The gem shop: a wallet of amber, sapphires and rubies, and reading boosts">
           <div>
             <h3>3. Find gems</h3>
-            <p>Amber, sapphires and rubies hide under the sand. Spend them on boosts, bookmark styles,
-              sand palettes and digging trails.</p>
+            <p>Amber, sapphires and rubies hide under the sand. Spend them on boosts, bookmark styles, sand palettes and digging trails.</p>
           </div>
         </li>
       </ol>
@@ -241,9 +279,8 @@
              alt="The library: six book covers with reading progress and the gems found in each">
         <div>
           <h3>Bring your own books</h3>
-          <p>Import DRM-free EPUB, FB2, FB2.ZIP and TXT files from your phone, or open them straight from another
-            app. Your library shows how far you have read and the gems each book gave up.</p>
-          <p>Sherlock Holmes and an excerpt from Alice's Adventures in Wonderland are included to start with.</p>
+          <p>Import DRM-free EPUB, FB2, FB2.ZIP and TXT files from your phone, or open them straight from another app. Your library shows how far you have read and the gems each book gave up.</p>
+          <p>Sherlock Holmes and an excerpt from Alice&#x27;s Adventures in Wonderland are included to start with.</p>
         </div>
       </div>
       <div class="feature">
@@ -251,8 +288,7 @@
              alt="The Free Books catalogue with a search field and a list of Project Gutenberg titles">
         <div>
           <h3>Thousands of free classics</h3>
-          <p>Browse the built-in catalogue of Project Gutenberg books by language, search it, and download with
-            one tap. Imported and downloaded books read offline.</p>
+          <p>Browse the built-in catalogue of Project Gutenberg books by language, search it, and download with one tap. Imported and downloaded books read offline.</p>
         </div>
       </div>
       <div class="feature">
@@ -260,9 +296,7 @@
              alt="Reading settings: six themes, fonts, text size, line spacing and margins">
         <div>
           <h3>Make the page yours</h3>
-          <p>Six reading themes, four reading fonts, text size, line spacing, margins, justification,
-            hyphenation and brightness. Contents, bookmarks, text search and jump history help you find a
-            passage again.</p>
+          <p>Six reading themes, four reading fonts, text size, line spacing, margins, justification, hyphenation and brightness. Contents, bookmarks, text search and jump history help you find a passage again.</p>
         </div>
       </div>
       <div class="feature">
@@ -270,8 +304,7 @@
              alt="A partly dug Sherlock Holmes page in the dark Night theme">
         <div>
           <h3>Easy on the eyes at night</h3>
-          <p>Dark themes recolour the sand too, so a bedtime chapter stays dim from the first line to the
-            last grain.</p>
+          <p>Dark themes recolour the sand too, so a bedtime chapter stays dim from the first line to the last grain.</p>
         </div>
       </div>
     </div>
@@ -280,8 +313,7 @@
   <section class="get" id="get">
     <div class="wrap">
       <h2>Start digging</h2>
-      <p class="intro">Page67 is free on Google Play. Open your first book in under a minute, or pick a classic
-        from the catalogue.</p>
+      <p class="intro">Page67 is free on Google Play. Open your first book in under a minute, or pick a classic from the catalogue.</p>
       <a class="badge" href="https://play.google.com/store/apps/details?id=com.page67.reader">
         <img src="img/google-play-badge.png"
              alt="Get it on Google Play" width="646" height="250"></a>
@@ -303,9 +335,19 @@
       <a href="https://zlum.github.io/page67-catalog/privacy.html">Privacy policy</a>
       <a href="mailto:mr.zlum@gmail.com?subject=Page67">Contact</a>
     </nav>
-    <p>Project Gutenberg titles are public domain in the United States; check your local laws before
-      downloading. Page67 has no affiliation with Project Gutenberg. Optional donations through Google Play
-      support the app. Google Play and the Google Play logo are trademarks of Google LLC.</p>
+    <nav class="langs" id="languages" aria-label="Languages">
+      <a href="" hreflang="en" lang="en" aria-current="page">English</a>
+      <a href="de/" hreflang="de" lang="de">Deutsch</a>
+      <a href="el/" hreflang="el" lang="el">Ελληνικά</a>
+      <a href="es/" hreflang="es" lang="es">Español</a>
+      <a href="fr/" hreflang="fr" lang="fr">Français</a>
+      <a href="id/" hreflang="id" lang="id">Bahasa Indonesia</a>
+      <a href="pt-br/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a>
+      <a href="ro/" hreflang="ro" lang="ro">Română</a>
+      <a href="ru/" hreflang="ru" lang="ru">Русский</a>
+      <a href="uk/" hreflang="uk" lang="uk">Українська</a>
+    </nav>
+    <p>Project Gutenberg titles are public domain in the United States; check your local laws before downloading. Page67 has no affiliation with Project Gutenberg. Optional donations through Google Play support the app. Google Play and the Google Play logo are trademarks of Google LLC.</p>
   </div>
 </footer>
 

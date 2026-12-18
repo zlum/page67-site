@@ -1,7 +1,154 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://page67.app/</loc>
     <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://page67.app/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://page67.app/de/"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://page67.app/el/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://page67.app/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://page67.app/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://page67.app/id/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://page67.app/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://page67.app/ro/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://page67.app/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://page67.app/uk/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://page67.app/"/>
+  </url>
+  <url>
+    <loc>https://page67.app/de/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://page67.app/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://page67.app/de/"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://page67.app/el/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://page67.app/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://page67.app/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://page67.app/id/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://page67.app/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://page67.app/ro/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://page67.app/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://page67.app/uk/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://page67.app/"/>
+  </url>
+  <url>
+    <loc>https://page67.app/el/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://page67.app/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://page67.app/de/"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://page67.app/el/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://page67.app/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://page67.app/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://page67.app/id/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://page67.app/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://page67.app/ro/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://page67.app/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://page67.app/uk/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://page67.app/"/>
+  </url>
+  <url>
+    <loc>https://page67.app/es/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://page67.app/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://page67.app/de/"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://page67.app/el/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://page67.app/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://page67.app/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://page67.app/id/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://page67.app/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://page67.app/ro/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://page67.app/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://page67.app/uk/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://page67.app/"/>
+  </url>
+  <url>
+    <loc>https://page67.app/fr/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://page67.app/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://page67.app/de/"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://page67.app/el/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://page67.app/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://page67.app/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://page67.app/id/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://page67.app/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://page67.app/ro/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://page67.app/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://page67.app/uk/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://page67.app/"/>
+  </url>
+  <url>
+    <loc>https://page67.app/id/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://page67.app/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://page67.app/de/"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://page67.app/el/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://page67.app/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://page67.app/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://page67.app/id/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://page67.app/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://page67.app/ro/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://page67.app/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://page67.app/uk/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://page67.app/"/>
+  </url>
+  <url>
+    <loc>https://page67.app/pt-br/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://page67.app/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://page67.app/de/"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://page67.app/el/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://page67.app/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://page67.app/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://page67.app/id/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://page67.app/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://page67.app/ro/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://page67.app/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://page67.app/uk/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://page67.app/"/>
+  </url>
+  <url>
+    <loc>https://page67.app/ro/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://page67.app/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://page67.app/de/"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://page67.app/el/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://page67.app/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://page67.app/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://page67.app/id/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://page67.app/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://page67.app/ro/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://page67.app/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://page67.app/uk/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://page67.app/"/>
+  </url>
+  <url>
+    <loc>https://page67.app/ru/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://page67.app/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://page67.app/de/"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://page67.app/el/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://page67.app/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://page67.app/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://page67.app/id/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://page67.app/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://page67.app/ro/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://page67.app/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://page67.app/uk/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://page67.app/"/>
+  </url>
+  <url>
+    <loc>https://page67.app/uk/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://page67.app/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://page67.app/de/"/>
+    <xhtml:link rel="alternate" hreflang="el" href="https://page67.app/el/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://page67.app/es/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://page67.app/fr/"/>
+    <xhtml:link rel="alternate" hreflang="id" href="https://page67.app/id/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://page67.app/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="ro" href="https://page67.app/ro/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://page67.app/ru/"/>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://page67.app/uk/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://page67.app/"/>
   </url>
 </urlset>

@@ -2,12 +2,37 @@
 
 The website of [Page67](https://page67.app), an Android ebook reader with falling sand.
 
-Plain HTML and CSS served by GitHub Pages from `main` (root); no build step.
+Plain HTML and CSS served by GitHub Pages from `main` (root). The pages are generated and committed, so Pages serves
+them as they are.
 
-- `index.html` – the landing page
-- `img/` – web images made from the Play store-listing captures in the app repository (`store-listing/en-US`) and the self-hosted Google Play badge
+- `index.html` – the English landing page; `de/`, `el/`, `es/`, `fr/`, `id/`, `pt-br/`, `ro/`, `ru/`, `uk/` – the same
+  page in the app's other nine languages, linked to each other with `hreflang`
+- `src/` – what the pages are made from: `template.html`, `strings/<lang>.json` (one file per language, all with the
+  same keys) and `build.py`
+- `img/` – web images made from the Play store-listing captures in the app repository (`store-listing/<lang>`) and the
+  self-hosted Google Play badges; `img/<lang>/` holds the screens that show app words, the og image and the badge for
+  that language
 - `fonts/` – Literata (the app's reading font) subset to Latin as WOFF2, with its licence `OFL.txt`
-- `404.html`, `robots.txt`, `sitemap.xml`
+- `404.html`, `robots.txt`, `sitemap.xml` (generated, with every language's alternates)
+- `<key>.txt` – the IndexNow key
+
+## Changing the page
+
+Edit `src/template.html` or `src/strings/*.json`, never the generated `index.html` files, then run
+
+    python src/build.py
+
+It rewrites every page and `sitemap.xml` (with today's `lastmod`). To remake the translated screenshots, og images and
+badges as well (needs Pillow and the app repository next to this one):
+
+    python src/build.py --listing ../page67/store-listing
+
+The translations follow the store listings' terms and the app's informal register; like those, they are not
+fluent-reviewed yet.
 
 Preview locally with `python -m http.server 8000` in this folder, then open http://localhost:8000.
-When a page changes, update its `lastmod` in `sitemap.xml`.
+
+After publishing a change, tell Bing and Yandex through IndexNow (list the changed URLs):
+
+    curl -X POST https://api.indexnow.org/indexnow -H "Content-Type: application/json" \
+      -d '{"host":"page67.app","key":"06088b50b28ba579cd26fcf9ec8cc14f","urlList":["https://page67.app/"]}'

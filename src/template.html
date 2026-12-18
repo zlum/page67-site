@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="{{html_lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <link rel="canonical" href="{{url}}">
+{{alternates}}
+  <link rel="icon" type="image/png" sizes="32x32" href="{{root}}img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{root}}img/icon-192.png">
+  <link rel="apple-touch-icon" href="{{root}}img/apple-touch-icon.png">
+{{preload}}  <meta name="theme-color" content="#f3c46e">
+  <meta name="google-play-app" content="app-id=com.page67.reader">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Page67">
+  <meta property="og:locale" content="{{og_locale}}">
+  <meta property="og:title" content="{{og_title}}">
+  <meta property="og:description" content="{{og_desc}}">
+  <meta property="og:image" content="https://page67.app/{{img}}og.jpg">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="500">
+  <meta property="og:image:alt" content="{{og_img_alt}}">
+  <meta property="og:url" content="{{url}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+{{json_ld}}
+  </script>
+  <style>
+    /* Literata (SIL OFL, fonts/OFL.txt), the app's reading font, subset to Latin */
+    @font-face {
+      font-family: "Literata"; font-style: normal; font-weight: 400; font-display: swap;
+      src: url("{{root}}fonts/literata-regular.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Literata"; font-style: normal; font-weight: 700; font-display: swap;
+      src: url("{{root}}fonts/literata-bold.woff2") format("woff2");
+    }
+    :root {
+      --ink: #3a2a1a;
+      --ink-soft: #6b5440;
+      --paper: #f6efe3;
+      --gold-top: #f5cd7a;
+      --gold-bottom: #e8a94e;
+      --sand: #b79b68;
+      --accent: #8a5a22;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 18px/1.6 "Literata", Georgia, "Times New Roman", serif;
+    }
+    a { color: var(--accent); }
+    img { display: block; max-width: 100%; height: auto; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+    /* Hero: the feature graphic's gold, with a sand bank along the bottom */
+    .hero {
+      position: relative;
+      background: linear-gradient(var(--gold-top), var(--gold-bottom));
+      padding: 56px 0 120px;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 90px;
+      background: url("{{root}}img/sand.png") repeat-x bottom / auto 90px;
+      image-rendering: pixelated;
+    }
+    .hero .wrap {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      font: 600 20px/1 system-ui, sans-serif;
+      color: var(--ink);
+    }
+    .brand img { width: 44px; height: 44px; border-radius: 10px; }
+    .lang-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      font: 15px/1 system-ui, sans-serif; color: var(--ink);
+      text-decoration: none; padding: 8px 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+    .lang-link:hover { background: rgba(255, 255, 255, 0.55); }
+    .lang-link svg { width: 16px; height: 16px; }
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(2.3rem, 5.5vw, 3.6rem);
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      overflow-wrap: break-word;
+      hyphens: auto;
+    }
+    .lead { font-size: 1.2rem; color: var(--ink-soft); margin: 0 0 28px; max-width: 30em; }
+    .badge { display: inline-block; margin-left: -12px; }
+    .badge img { width: 220px; height: auto; }
+    .cta-note { font: 14px/1.4 system-ui, sans-serif; color: var(--ink-soft); margin-top: 4px; }
+    .phone {
+      border-radius: 28px;
+      box-shadow: 0 18px 40px rgba(60, 35, 10, 0.28);
+      overflow: hidden;
+      background: var(--paper);
+    }
+    .hero .phone { position: relative; z-index: 1; max-width: 320px; margin: 0 auto; transform: rotate(2deg); }
+
+    /* Sections */
+    section { padding: 72px 0; }
+    h2 { font-size: clamp(1.7rem, 3.6vw, 2.3rem); line-height: 1.2; margin: 0 0 12px; }
+    .intro { color: var(--ink-soft); max-width: 36em; margin: 0 0 40px; }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      list-style: none; padding: 0; margin: 0;
+    }
+    .steps h3 { font-size: 1.2rem; margin: 20px 0 6px; }
+    .steps p { margin: 0; color: var(--ink-soft); font-size: 1rem; }
+    .steps .phone { max-width: 260px; }
+
+    .features { background: #efe4d1; }
+    .feature {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      align-items: center;
+      margin-bottom: 64px;
+    }
+    .feature:last-child { margin-bottom: 0; }
+    .feature:nth-child(even) { grid-template-columns: 1fr 260px; }
+    .feature:nth-child(even) .phone { order: 2; }
+    .feature h3 { font-size: 1.5rem; margin: 0 0 10px; }
+    .feature p { margin: 0 0 10px; }
+
+    .get { text-align: center; }
+    .get .intro { margin: 0 auto 20px; }
+    .get .badge { margin-left: 0; }
+    .facts {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px;
+      list-style: none; padding: 0; margin: 32px 0 0;
+      font: 15px/1 system-ui, sans-serif; color: var(--ink-soft);
+    }
+    .facts li { padding: 10px 16px; border: 1px solid #dccbb0; border-radius: 999px; }
+
+    footer {
+      padding: 32px 0 48px;
+      border-top: 1px solid #e2d4bc;
+      font: 14px/1.6 system-ui, sans-serif;
+      color: var(--ink-soft);
+    }
+    footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 8px; }
+    .langs { margin: 16px 0; }
+    .langs a[aria-current] { color: var(--ink); font-weight: 600; text-decoration: none; }
+
+    @media (max-width: 760px) {
+      .hero { padding-top: 32px; }
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero .phone { max-width: 260px; transform: none; }
+      .steps { grid-template-columns: 1fr; }
+      .steps li { display: grid; grid-template-columns: 120px 1fr; gap: 20px; align-items: center; }
+      .steps .phone { max-width: 100%; border-radius: 14px; }
+      .steps h3 { margin-top: 0; }
+      .feature, .feature:nth-child(even) { grid-template-columns: 1fr; gap: 24px; }
+      .feature:nth-child(even) .phone { order: 0; }
+      .feature .phone { max-width: 240px; margin: 0 auto; }
+      section { padding: 56px 0; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="topbar">
+        <div class="brand"><img src="{{root}}img/icon-192.png" alt="" width="44" height="44">Page67</div>
+        <a class="lang-link" href="#languages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>{{native_name}}</a>
+      </div>
+      <h1>{{h1}}</h1>
+      <p class="lead">{{lead}}</p>
+      <a class="badge" href="{{play_url}}">
+        <img src="{{badge_src}}"
+             alt="{{badge_alt}}" width="646" height="250"></a>
+      <p class="cta-note">{{cta_note}}</p>
+    </div>
+    <img class="phone" src="{{root}}img/dig.webp" width="540" height="960"
+         alt="{{hero_alt}}">
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap">
+      <h2>{{how_h2}}</h2>
+      <p class="intro">{{how_intro}}</p>
+      <ol class="steps">
+        <li>
+          <img class="phone" src="{{root}}img/page-number.webp" width="540" height="960" loading="lazy"
+               alt="{{step1_alt}}">
+          <div>
+            <h3>{{step1_h}}</h3>
+            <p>{{step1_p}}</p>
+          </div>
+        </li>
+        <li>
+          <img class="phone" src="{{root}}img/dig-close.webp" width="540" height="960" loading="lazy"
+               alt="{{step2_alt}}">
+          <div>
+            <h3>{{step2_h}}</h3>
+            <p>{{step2_p}}</p>
+          </div>
+        </li>
+        <li>
+          <img class="phone" src="{{img}}gems.webp" width="540" height="960" loading="lazy"
+               alt="{{step3_alt}}">
+          <div>
+            <h3>{{step3_h}}</h3>
+            <p>{{step3_p}}</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="wrap">
+      <div class="feature">
+        <img class="phone" src="{{img}}library.webp" width="540" height="960" loading="lazy"
+             alt="{{lib_alt}}">
+        <div>
+          <h3>{{lib_h}}</h3>
+          <p>{{lib_p1}}</p>
+          <p>{{lib_p2}}</p>
+        </div>
+      </div>
+      <div class="feature">
+        <img class="phone" src="{{img}}free-books.webp" width="540" height="960" loading="lazy"
+             alt="{{free_alt}}">
+        <div>
+          <h3>{{free_h}}</h3>
+          <p>{{free_p}}</p>
+        </div>
+      </div>
+      <div class="feature">
+        <img class="phone" src="{{img}}settings.webp" width="540" height="960" loading="lazy"
+             alt="{{set_alt}}">
+        <div>
+          <h3>{{set_h}}</h3>
+          <p>{{set_p}}</p>
+        </div>
+      </div>
+      <div class="feature">
+        <img class="phone" src="{{root}}img/night.webp" width="540" height="960" loading="lazy"
+             alt="{{night_alt}}">
+        <div>
+          <h3>{{night_h}}</h3>
+          <p>{{night_p}}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="get" id="get">
+    <div class="wrap">
+      <h2>{{get_h2}}</h2>
+      <p class="intro">{{get_intro}}</p>
+      <a class="badge" href="{{play_url}}">
+        <img src="{{badge_src}}"
+             alt="{{badge_alt}}" width="646" height="250"></a>
+      <ul class="facts">
+{{facts}}
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <nav>
+      <a href="{{play_url}}">Google Play</a>
+      <a href="https://zlum.github.io/page67-catalog/privacy.html">{{privacy}}</a>
+      <a href="mailto:mr.zlum@gmail.com?subject=Page67">{{contact}}</a>
+    </nav>
+    <nav class="langs" id="languages" aria-label="{{languages}}">
+{{lang_links}}
+    </nav>
+    <p>{{legal}}</p>
+  </div>
+</footer>
+
+</body>
+</html>

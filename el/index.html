@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page67 – αναγνώστης e-book για Android με άμμο που πέφτει (EPUB, FB2, TXT)</title>
+  <meta name="description" content="Το Page67 είναι ένας αναγνώστης ηλεκτρονικών βιβλίων για Android χωρίς διαφημίσεις, όπου κάθε σελίδα είναι μισοθαμμένη στην άμμο. Ξέθαψε τις λέξεις με το δάχτυλο, βρες κρυμμένους πολύτιμους λίθους και διάβασε τα δικά σου βιβλία EPUB, FB2 και TXT ή δωρεάν κλασικά βιβλία.">
+  <link rel="canonical" href="https://page67.app/el/">
+  <link rel="alternate" hreflang="en" href="https://page67.app/">
+  <link rel="alternate" hreflang="de" href="https://page67.app/de/">
+  <link rel="alternate" hreflang="el" href="https://page67.app/el/">
+  <link rel="alternate" hreflang="es" href="https://page67.app/es/">
+  <link rel="alternate" hreflang="fr" href="https://page67.app/fr/">
+  <link rel="alternate" hreflang="id" href="https://page67.app/id/">
+  <link rel="alternate" hreflang="pt-BR" href="https://page67.app/pt-br/">
+  <link rel="alternate" hreflang="ro" href="https://page67.app/ro/">
+  <link rel="alternate" hreflang="ru" href="https://page67.app/ru/">
+  <link rel="alternate" hreflang="uk" href="https://page67.app/uk/">
+  <link rel="alternate" hreflang="x-default" href="https://page67.app/">
+  <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="../img/icon-192.png">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+  <meta name="theme-color" content="#f3c46e">
+  <meta name="google-play-app" content="app-id=com.page67.reader">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Page67">
+  <meta property="og:locale" content="el_GR">
+  <meta property="og:title" content="Page67 – ιστορίες που αξίζει να ξεθάψεις">
+  <meta property="og:description" content="Ένας αναγνώστης ηλεκτρονικών βιβλίων με άμμο που πέφτει. Ξέθαψε τις λέξεις και ανακάλυψε κρυμμένους πολύτιμους λίθους.">
+  <meta property="og:image" content="https://page67.app/../img/el/og.jpg">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="500">
+  <meta property="og:image:alt" content="Το εικονίδιο του Page67 και μια σελίδα βιβλίου μισοθαμμένη σε χρυσαφένια άμμο">
+  <meta property="og:url" content="https://page67.app/el/">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MobileApplication",
+    "name": "Page67",
+    "operatingSystem": "Android 8.0 ή νεότερο",
+    "applicationCategory": "EntertainmentApplication",
+    "description": "Ένας αναγνώστης ηλεκτρονικών βιβλίων με άμμο που πέφτει. Κάθε σελίδα είναι μισοθαμμένη στην άμμο: ξέθαψε τις λέξεις με το δάχτυλο και βρες κρυμμένους πολύτιμους λίθους. Ανοίγει βιβλία EPUB, FB2, FB2.ZIP και TXT χωρίς DRM και κατεβάζει δωρεάν κλασικά βιβλία από το Project Gutenberg.",
+    "url": "https://page67.app/el/",
+    "image": "https://page67.app/img/el/og.jpg",
+    "screenshot": "https://page67.app/img/dig.webp",
+    "inLanguage": [
+      "en",
+      "de",
+      "el",
+      "es",
+      "fr",
+      "id",
+      "pt-BR",
+      "ro",
+      "ru",
+      "uk"
+    ],
+    "installUrl": "https://play.google.com/store/apps/details?id=com.page67.reader",
+    "downloadUrl": "https://play.google.com/store/apps/details?id=com.page67.reader",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+  <style>
+    /* Literata (SIL OFL, fonts/OFL.txt), the app's reading font, subset to Latin */
+    @font-face {
+      font-family: "Literata"; font-style: normal; font-weight: 400; font-display: swap;
+      src: url("../fonts/literata-regular.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Literata"; font-style: normal; font-weight: 700; font-display: swap;
+      src: url("../fonts/literata-bold.woff2") format("woff2");
+    }
+    :root {
+      --ink: #3a2a1a;
+      --ink-soft: #6b5440;
+      --paper: #f6efe3;
+      --gold-top: #f5cd7a;
+      --gold-bottom: #e8a94e;
+      --sand: #b79b68;
+      --accent: #8a5a22;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 18px/1.6 "Literata", Georgia, "Times New Roman", serif;
+    }
+    a { color: var(--accent); }
+    img { display: block; max-width: 100%; height: auto; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+    /* Hero: the feature graphic's gold, with a sand bank along the bottom */
+    .hero {
+      position: relative;
+      background: linear-gradient(var(--gold-top), var(--gold-bottom));
+      padding: 56px 0 120px;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 90px;
+      background: url("../img/sand.png") repeat-x bottom / auto 90px;
+      image-rendering: pixelated;
+    }
+    .hero .wrap {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      font: 600 20px/1 system-ui, sans-serif;
+      color: var(--ink);
+    }
+    .brand img { width: 44px; height: 44px; border-radius: 10px; }
+    .lang-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      font: 15px/1 system-ui, sans-serif; color: var(--ink);
+      text-decoration: none; padding: 8px 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+    .lang-link:hover { background: rgba(255, 255, 255, 0.55); }
+    .lang-link svg { width: 16px; height: 16px; }
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(2.3rem, 5.5vw, 3.6rem);
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      overflow-wrap: break-word;
+      hyphens: auto;
+    }
+    .lead { font-size: 1.2rem; color: var(--ink-soft); margin: 0 0 28px; max-width: 30em; }
+    .badge { display: inline-block; margin-left: -12px; }
+    .badge img { width: 220px; height: auto; }
+    .cta-note { font: 14px/1.4 system-ui, sans-serif; color: var(--ink-soft); margin-top: 4px; }
+    .phone {
+      border-radius: 28px;
+      box-shadow: 0 18px 40px rgba(60, 35, 10, 0.28);
+      overflow: hidden;
+      background: var(--paper);
+    }
+    .hero .phone { position: relative; z-index: 1; max-width: 320px; margin: 0 auto; transform: rotate(2deg); }
+
+    /* Sections */
+    section { padding: 72px 0; }
+    h2 { font-size: clamp(1.7rem, 3.6vw, 2.3rem); line-height: 1.2; margin: 0 0 12px; }
+    .intro { color: var(--ink-soft); max-width: 36em; margin: 0 0 40px; }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      list-style: none; padding: 0; margin: 0;
+    }
+    .steps h3 { font-size: 1.2rem; margin: 20px 0 6px; }
+    .steps p { margin: 0; color: var(--ink-soft); font-size: 1rem; }
+    .steps .phone { max-width: 260px; }
+
+    .features { background: #efe4d1; }
+    .feature {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      align-items: center;
+      margin-bottom: 64px;
+    }
+    .feature:last-child { margin-bottom: 0; }
+    .feature:nth-child(even) { grid-template-columns: 1fr 260px; }
+    .feature:nth-child(even) .phone { order: 2; }
+    .feature h3 { font-size: 1.5rem; margin: 0 0 10px; }
+    .feature p { margin: 0 0 10px; }
+
+    .get { text-align: center; }
+    .get .intro { margin: 0 auto 20px; }
+    .get .badge { margin-left: 0; }
+    .facts {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px;
+      list-style: none; padding: 0; margin: 32px 0 0;
+      font: 15px/1 system-ui, sans-serif; color: var(--ink-soft);
+    }
+    .facts li { padding: 10px 16px; border: 1px solid #dccbb0; border-radius: 999px; }
+
+    footer {
+      padding: 32px 0 48px;
+      border-top: 1px solid #e2d4bc;
+      font: 14px/1.6 system-ui, sans-serif;
+      color: var(--ink-soft);
+    }
+    footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 8px; }
+    .langs { margin: 16px 0; }
+    .langs a[aria-current] { color: var(--ink); font-weight: 600; text-decoration: none; }
+
+    @media (max-width: 760px) {
+      .hero { padding-top: 32px; }
+      .hero .wrap { grid-template-columns: 1fr; }
+      .hero .phone { max-width: 260px; transform: none; }
+      .steps { grid-template-columns: 1fr; }
+      .steps li { display: grid; grid-template-columns: 120px 1fr; gap: 20px; align-items: center; }
+      .steps .phone { max-width: 100%; border-radius: 14px; }
+      .steps h3 { margin-top: 0; }
+      .feature, .feature:nth-child(even) { grid-template-columns: 1fr; gap: 24px; }
+      .feature:nth-child(even) .phone { order: 0; }
+      .feature .phone { max-width: 240px; margin: 0 auto; }
+      section { padding: 56px 0; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="topbar">
+        <div class="brand"><img src="../img/icon-192.png" alt="" width="44" height="44">Page67</div>
+        <a class="lang-link" href="#languages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>Ελληνικά</a>
+      </div>
+      <h1>Ιστορίες που αξίζει να ξεθάψεις.</h1>
+      <p class="lead">Το Page67 είναι ένας αναγνώστης ηλεκτρονικών βιβλίων για Android με άμμο που πέφτει. Οι λέξεις είναι εκεί, απλώς είναι θαμμένες. Παραμέρισε την άμμο με το δάχτυλο, βρες κρυμμένους πολύτιμους λίθους και συνέχισε το διάβασμα.</p>
+      <a class="badge" href="https://play.google.com/store/apps/details?id=com.page67.reader&amp;hl=el">
+        <img src="../img/el/google-play-badge.png"
+             alt="Αποκτήστε το στο Google Play" width="646" height="250"></a>
+      <p class="cta-note">Δωρεάν, χωρίς διαφημίσεις, χωρίς λογαριασμό.</p>
+    </div>
+    <img class="phone" src="../img/dig.webp" width="540" height="960"
+         alt="Μια σελίδα του Σέρλοκ Χολμς στο Page67, με το κάτω μισό θαμμένο σε χρυσαφένια άμμο, εν μέρει σκαμμένη ώστε να φαίνονται οι λέξεις">
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap">
+      <h2>Κάθε σελίδα είναι μια μικρή ανασκαφή</h2>
+      <p class="intro">Το σύρσιμο του δαχτύλου είναι για σκάψιμο, γι’ αυτό γυρνάς σελίδα με τα κουμπιά της οθόνης ή με τα πλήκτρα έντασης. Το Page67 θυμάται πού σταμάτησες και ποια αποσπάσματα έχεις ήδη ξεθάψει.</p>
+      <ol class="steps">
+        <li>
+          <img class="phone" src="../img/page-number.webp" width="540" height="960" loading="lazy"
+               alt="Ο αριθμός σελίδας 67 από άμμο πάνω από την αρχή του The Redheaded League">
+          <div>
+            <h3>1. Γύρνα σελίδα</h3>
+            <p>Ο αριθμός της σχηματίζεται από κόκκους άμμου, μένει μετέωρος για μια στιγμή και μετά πέφτει στον σωρό.</p>
+          </div>
+        </li>
+        <li>
+          <img class="phone" src="../img/dig-close.webp" width="540" height="960" loading="lazy"
+               alt="Η άκρη της άμμου από κοντά: κόκκοι παραμερισμένοι από γραμμές κειμένου που ξέθαψε ένα δάχτυλο">
+          <div>
+            <h3>2. Ξέθαψε τις λέξεις</h3>
+            <p>Η άμμος εξαφανίζεται μόνο εκεί που την αγγίζει το δάχτυλό σου. Καθάρισε όσο χρειάζεσαι για να συνεχίσεις.</p>
+          </div>
+        </li>
+        <li>
+          <img class="phone" src="../img/el/gems.webp" width="540" height="960" loading="lazy"
+               alt="Το κατάστημα λίθων: συλλεγμένο κεχριμπάρι, ζαφείρια και ρουμπίνια, και βελτιώσεις ανάγνωσης">
+          <div>
+            <h3>3. Βρες πολύτιμους λίθους</h3>
+            <p>Κεχριμπάρι, ζαφείρια και ρουμπίνια κρύβονται κάτω από την άμμο. Ξόδεψέ τα σε βελτιώσεις ανάγνωσης, στυλ σελιδοδεικτών, παλέτες άμμου και ίχνη σκαψίματος.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="wrap">
+      <div class="feature">
+        <img class="phone" src="../img/el/library.webp" width="540" height="960" loading="lazy"
+             alt="Η βιβλιοθήκη: έξι εξώφυλλα με την πρόοδο ανάγνωσης και τους λίθους που βρέθηκαν σε κάθε βιβλίο">
+        <div>
+          <h3>Φέρε τα δικά σου βιβλία</h3>
+          <p>Εισήγαγε αρχεία EPUB, FB2, FB2.ZIP και TXT χωρίς DRM από το κινητό σου ή άνοιξέ τα κατευθείαν από άλλη εφαρμογή. Η βιβλιοθήκη σου δείχνει πόσο έχεις διαβάσει και ποιους λίθους σού έδωσε κάθε βιβλίο.</p>
+          <p>Για αρχή περιλαμβάνονται ο Σέρλοκ Χολμς και ένα απόσπασμα από την «Αλίκη στη Χώρα των Θαυμάτων», και τα δύο στα αγγλικά.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <img class="phone" src="../img/el/free-books.webp" width="540" height="960" loading="lazy"
+             alt="Ο κατάλογος δωρεάν βιβλίων με πεδίο αναζήτησης και λίστα τίτλων του Project Gutenberg">
+        <div>
+          <h3>Δωρεάν κλασικά βιβλία</h3>
+          <p>Εξερεύνησε ανά γλώσσα τον ενσωματωμένο κατάλογο βιβλίων του Project Gutenberg, κάνε αναζήτηση και κατέβασε με ένα πάτημα. Τα βιβλία που εισήγαγες και κατέβασες διαβάζονται εκτός σύνδεσης.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <img class="phone" src="../img/el/settings.webp" width="540" height="960" loading="lazy"
+             alt="Ρυθμίσεις ανάγνωσης: έξι θέματα, γραμματοσειρές, μέγεθος κειμένου, διάστιχο και περιθώρια">
+        <div>
+          <h3>Η σελίδα όπως τη θέλεις</h3>
+          <p>Έξι θέματα ανάγνωσης, τέσσερις γραμματοσειρές, μέγεθος κειμένου, διάστιχο, περιθώρια, πλήρης στοίχιση, συλλαβισμός και φωτεινότητα. Τα περιεχόμενα, οι σελιδοδείκτες, η αναζήτηση και το ιστορικό μεταβάσεων σε βοηθούν να ξαναβρείς ένα απόσπασμα.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <img class="phone" src="../img/night.webp" width="540" height="960" loading="lazy"
+             alt="Μια μισοξεθαμμένη σελίδα του Σέρλοκ Χολμς στο σκούρο θέμα Νύχτα">
+        <div>
+          <h3>Ξεκούραστο για τα μάτια τη νύχτα</h3>
+          <p>Τα σκούρα θέματα αλλάζουν και το χρώμα της άμμου, έτσι το κεφάλαιο πριν τον ύπνο μένει χαμηλωμένο από την πρώτη γραμμή ως τον τελευταίο κόκκο.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="get" id="get">
+    <div class="wrap">
+      <h2>Ξεκίνα το σκάψιμο</h2>
+      <p class="intro">Το Page67 είναι δωρεάν στο Google Play. Άνοιξε το πρώτο σου βιβλίο σε λιγότερο από ένα λεπτό ή διάλεξε ένα κλασικό από τον κατάλογο.</p>
+      <a class="badge" href="https://play.google.com/store/apps/details?id=com.page67.reader&amp;hl=el">
+        <img src="../img/el/google-play-badge.png"
+             alt="Αποκτήστε το στο Google Play" width="646" height="250"></a>
+      <ul class="facts">
+        <li>Android 8.0 ή νεότερο</li>
+        <li>Χωρίς διαφημίσεις</li>
+        <li>Χωρίς λογαριασμό</li>
+        <li>EPUB · FB2 · TXT</li>
+        <li>10 γλώσσες</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <nav>
+      <a href="https://play.google.com/store/apps/details?id=com.page67.reader&amp;hl=el">Google Play</a>
+      <a href="https://zlum.github.io/page67-catalog/privacy.html">Πολιτική απορρήτου</a>
+      <a href="mailto:mr.zlum@gmail.com?subject=Page67">Επικοινωνία</a>
+    </nav>
+    <nav class="langs" id="languages" aria-label="Γλώσσες">
+      <a href="../" hreflang="en" lang="en">English</a>
+      <a href="../de/" hreflang="de" lang="de">Deutsch</a>
+      <a href="../el/" hreflang="el" lang="el" aria-current="page">Ελληνικά</a>
+      <a href="../es/" hreflang="es" lang="es">Español</a>
+      <a href="../fr/" hreflang="fr" lang="fr">Français</a>
+      <a href="../id/" hreflang="id" lang="id">Bahasa Indonesia</a>
+      <a href="../pt-br/" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a>
+      <a href="../ro/" hreflang="ro" lang="ro">Română</a>
+      <a href="../ru/" hreflang="ru" lang="ru">Русский</a>
+      <a href="../uk/" hreflang="uk" lang="uk">Українська</a>
+    </nav>
+    <p>Οι τίτλοι του Project Gutenberg είναι κοινό κτήμα στις ΗΠΑ· έλεγξε τη νομοθεσία της χώρας σου πριν τους κατεβάσεις. Το Page67 δεν συνδέεται με το Project Gutenberg. Προαιρετικές δωρεές μέσω Google Play στηρίζουν την εφαρμογή. Το Google Play και το λογότυπο Google Play είναι εμπορικά σήματα της Google LLC.</p>
+  </div>
+</footer>
+
+</body>
+</html>
