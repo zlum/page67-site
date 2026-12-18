@@ -12,6 +12,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <meta name="theme-color" content="#f3c46e">
+  <meta name="google-play-app" content="app-id=com.page67.reader">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Page67">
   <meta property="og:title" content="Page67 – stories worth digging into">
@@ -33,6 +34,8 @@
     "image": "https://page67.app/img/og.jpg",
     "screenshot": "https://page67.app/img/dig.webp",
     "inLanguage": ["en", "de", "el", "es", "fr", "id", "pt", "ro", "ru", "uk"],
+    "installUrl": "https://play.google.com/store/apps/details?id=com.page67.reader",
+    "downloadUrl": "https://play.google.com/store/apps/details?id=com.page67.reader",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
   }
   </script>
@@ -93,17 +96,9 @@
       letter-spacing: -0.01em;
     }
     .lead { font-size: 1.2rem; color: var(--ink-soft); margin: 0 0 28px; max-width: 30em; }
-    .cta {
-      display: inline-block;
-      padding: 14px 28px;
-      border-radius: 999px;
-      background: var(--ink);
-      color: #fff8ec;
-      font: 600 17px/1 system-ui, sans-serif;
-      text-decoration: none;
-    }
-    .cta:hover { background: #24180d; }
-    .cta-note { font: 14px/1.4 system-ui, sans-serif; color: var(--ink-soft); margin-top: 12px; }
+    .badge { display: inline-block; margin-left: -12px; }
+    .badge img { width: 220px; height: auto; }
+    .cta-note { font: 14px/1.4 system-ui, sans-serif; color: var(--ink-soft); margin-top: 4px; }
     .phone {
       border-radius: 28px;
       box-shadow: 0 18px 40px rgba(60, 35, 10, 0.28);
@@ -140,8 +135,9 @@
     .feature h3 { font-size: 1.5rem; margin: 0 0 10px; }
     .feature p { margin: 0 0 10px; }
 
-    .beta { text-align: center; }
-    .beta .intro { margin: 0 auto 28px; }
+    .get { text-align: center; }
+    .get .intro { margin: 0 auto 20px; }
+    .get .badge { margin-left: 0; }
     .facts {
       display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px;
       list-style: none; padding: 0; margin: 32px 0 0;
@@ -181,8 +177,10 @@
       <h1>Stories worth digging into.</h1>
       <p class="lead">Page67 is an ebook reader for Android with falling sand. The words are there, they are just
         buried. Brush the sand aside with your finger, find hidden gems, and carry on reading.</p>
-      <a class="cta" href="#beta">Join the beta</a>
-      <p class="cta-note">Free, ad-free, no account. Coming to Google Play.</p>
+      <a class="badge" href="https://play.google.com/store/apps/details?id=com.page67.reader">
+        <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
+             alt="Get it on Google Play" width="646" height="250"></a>
+      <p class="cta-note">Free, ad-free, no account.</p>
     </div>
     <!-- When media/sand.mp4 exists, replace this image with:
          <video class="phone" src="media/sand.mp4" poster="img/dig.webp" autoplay muted loop playsinline
@@ -271,12 +269,14 @@
     </div>
   </section>
 
-  <section class="beta" id="beta">
+  <section class="get" id="get">
     <div class="wrap">
-      <h2>Be one of the first readers</h2>
-      <p class="intro">Page67 is in testing before its Google Play launch. Join the testers, install it from
-        Google Play, and tell us what you think.</p>
-      <a class="cta" href="BETA_LINK">Join the beta</a>
+      <h2>Start digging</h2>
+      <p class="intro">Page67 is free on Google Play. Open your first book in under a minute, or pick a classic
+        from the catalogue.</p>
+      <a class="badge" href="https://play.google.com/store/apps/details?id=com.page67.reader">
+        <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
+             alt="Get it on Google Play" width="646" height="250"></a>
       <ul class="facts">
         <li>Android 8.0 or later</li>
         <li>No ads</li>
@@ -291,11 +291,12 @@
 <footer>
   <div class="wrap">
     <nav>
+      <a href="https://play.google.com/store/apps/details?id=com.page67.reader">Google Play</a>
       <a href="https://zlum.github.io/page67-catalog/privacy.html">Privacy policy</a>
     </nav>
     <p>Project Gutenberg titles are public domain in the United States; check your local laws before
       downloading. Page67 has no affiliation with Project Gutenberg. Optional donations through Google Play
-      support the app.</p>
+      support the app. Google Play and the Google Play logo are trademarks of Google LLC.</p>
   </div>
 </footer>
 
