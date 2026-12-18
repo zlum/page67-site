@@ -12,7 +12,10 @@ them as they are.
 - `img/` – web images made from the Play store-listing captures in the app repository (`store-listing/<lang>`) and the
   self-hosted Google Play badges; `img/<lang>/` holds the screens that show app words, the og image and the badge for
   that language
-- `fonts/` – Literata (the app's reading font) subset to Latin as WOFF2, with its licence `OFL.txt`
+- `fonts/` – Literata (the app's reading font) as WOFF2 subsets per script, with its licence `OFL.txt`.
+  The `unicode-range` of each `@font-face` in `src/template.html` must match the ranges the files were made with.
+  Remake them from the app's `app/src/main/res/font/literata_{regular,bold}.ttf` with fonttools + brotli:
+  `pyftsubset literata_regular.ttf --unicodes=<ranges> --layout-features='*' --flavor=woff2 --output-file=fonts/literata-regular<suffix>.woff2`
 - `404.html`, `robots.txt`, `sitemap.xml` (generated, with every language's alternates)
 - `<key>.txt` – the IndexNow key
 

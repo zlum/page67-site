@@ -19,8 +19,9 @@ PLAY = "https://play.google.com/store/apps/details?id=com.page67.reader"
 BADGE = "https://play.google.com/intl/en_us/badges/static/images/badges/{}_badge_web_generic.png"
 # Library shots end with the top of the cut-off "add books" tile; paint it out in the page background
 TILE_TOP, PAGE_BG = 930, (247, 241, 227)
-# Languages Literata's Latin subset covers, so its preload pays off
-LATIN = {"en", "de", "es", "fr", "id", "pt-BR", "ro"}
+# The Literata file each language's text needs most (fonts/), preloaded; other files load as characters need them
+FONT_FILE = {"el": "literata-regular-greek.woff2", "ru": "literata-regular-cyrillic.woff2",
+             "uk": "literata-regular-cyrillic.woff2"}
 
 # path, hreflang, og:locale, store-listing folder, badge code, Play hl, name in its own language
 LANGS = [
@@ -106,8 +107,8 @@ def build_page(template, lang, strings):
         "native_name": esc(native),
         "play_url": esc(play_url),
         "badge_src": f"{root}img/{path + '/' if path else ''}google-play-badge.png",
-        "preload": (f'  <link rel="preload" href="{root}fonts/literata-regular.woff2" as="font" type="font/woff2" crossorigin>\n'
-                    if hreflang in LATIN else ""),
+        "preload": (f'  <link rel="preload" href="{root}fonts/{FONT_FILE.get(hreflang, "literata-regular.woff2")}"'
+                    ' as="font" type="font/woff2" crossorigin>\n'),
         "facts": "\n".join(f"        <li>{esc(f)}</li>" for f in strings["facts"]),
         "lang_links": "\n".join(links),
     }
