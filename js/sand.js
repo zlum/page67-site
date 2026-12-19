@@ -1,7 +1,8 @@
 /*
  * Page67's sand on the website: a band of falling sand along the bottom of the window that visitors dig away
- * with the mouse or a finger. A "67" made of sand drops in on load, and each section's number drops in once
- * when it is scrolled into view, topping the bank up.
+ * with the mouse or a finger. A big "67" made of sand appears at the top middle of the window on load, hangs, and
+ * falls into the bank; each section's number does the same once when it is scrolled into view. The canvas covers
+ * the whole window (it never takes pointer events), so a number can fall all the way down.
  *
  * A cut-down port of the app's SandWorld rules (page67 repo: app/.../sand/SandWorld.kt, docs/PLAN-site-sand.md):
  * one byte per cell, 0 = air, 1..6 = ordinary colours, 7 = dark fleck, 8 = quartz fleck, bit 0x80 = frozen
@@ -30,9 +31,14 @@
     maxParticles: 1500,
     holdMs: 700,                // a dropped number hangs this long before it falls (the app's numberHoldMillis)
     firstDropMs: 900,           // the "67" appears this long after the page is shown
-    dropGapMs: 1400,            // at least this long between two numbers
-    numberPx: 72,               // height of a dropped number's font, wide screens ...
-    numberPxNarrow: 54,         // ... and narrow ones (<= 760 px, as in the page's CSS)
+    dropGapMs: 2600,            // at least this long between two numbers (one has fallen before the next appears)
+    numberPx: 288,              // height of a dropped number's font, wide screens ...
+    numberPxNarrow: 216,        // ... and narrow ones (<= 760 px, as in the page's CSS)
+    numberMaxWidth: 0.8,        // a number is at most this share of the window wide (the app's numberMaxWidthFraction)
+    numberCenter: 0.17,         // its middle hangs this far down the window (the app's numberCenterFraction)
+    drainEverySteps: 3,         // where the bank stands over --sand-h, it sinks one grain every this many steps ...
+    drainReach: 0.25,           // ... and so does the bank this share of the width around it, less towards the edges,
+    drainFloor: 0.4,            // but never below this share of --sand-h
     hintDelayMs: 2600,          // the "Drag to dig" hint shows this long after load ...
     hintMs: 9000,               // ... for this long, unless the visitor digs first
     // SandColors.Default of the app; flecks and quartz as in its new look
@@ -114,6 +120,9 @@
   var W = 0, H = 0, capCells = 0;
   var grid = null, energy = null;
   var top = null;          // per column: row of the highest loose grain, H when none (for the "is this sand?" test)
+  var bankTop = null;      // per column: top row of the unbroken sand standing on the bottom, H when none
+  var rowCount = null;     // grains per row, so steps and renders skip the empty air above the bank
+  var drawnFrom = 0;       // first row the last render drew
   var image = null, pixels = null;
   var particles = [];
   var active = false;      // the last step moved something
@@ -152,8 +161,12 @@
       fill(ng, nw, nh);
     }
     W = nw; H = nh; grid = ng;
+    rowCount = new Int32Array(H);
+    for (var i = 0; i < grid.length; i++) if (grid[i] !== 0) rowCount[(i / W) | 0]++;
+    drawnFrom = 0;
     energy = new Uint8Array(W * H);
     top = new Int32Array(W);
+    bankTop = new Int32Array(W).fill(H);
     canvas.width = W; canvas.height = H;
     canvas.style.width = W * CONFIG.cell + "px";
     canvas.style.height = H * CONFIG.cell + "px";
@@ -179,7 +192,10 @@
   function step() {
     var moved = false;
     var dir = (stepCount++ & 1) ? 1 : -1;
+    if (stepCount % CONFIG.drainEverySteps === 0 && drain()) moved = true;
     for (var y = H - 2; y >= 0; y--) {
+      dir = -dir;
+      if (rowCount[y] === 0) continue;
       var row = y * W, below = row + W;
       for (var k = 0; k < W; k++) {
         var x = dir > 0 ? k : W - 1 - k;
@@ -202,22 +218,61 @@
           var e = energy[i] + 2;
           energy[to] = e > CONFIG.shimmer ? CONFIG.shimmer : e;
           energy[i] = 0;
+          rowCount[y]--; rowCount[y + 1]++;
           moved = true;
         }
       }
-      dir = -dir;
     }
     return moved;
   }
 
+  // Where the bank stands over the band's height, it sinks: columns lose their bottom grain, so the sand above drops
+  // one cell. Columns near the overflow sink too, less the further away, so a landed number sinks as a mound with
+  // its peak, not cut off flat. Big numbers keep landing, and the bank stays within --sand-h.
+  var drainWeight = null;
+  function drain() {
+    var capRow = H - capCells, bottom = (H - 1) * W, reach = Math.max(1, W * CONFIG.drainReach);
+    var floorRow = H - Math.round(capCells * CONFIG.drainFloor);
+    if (!drainWeight || drainWeight.length !== W) drainWeight = new Float32Array(W);
+    var over = false, d = Infinity, x;
+    for (x = 0; x < W; x++) { // distance to the nearest column over the height, from the left ...
+      if (bankTop[x] < capRow) { d = 0; over = true; } else d++;
+      drainWeight[x] = d;
+    }
+    if (!over) return false;
+    d = Infinity;
+    for (x = W - 1; x >= 0; x--) { // ... and from the right
+      if (bankTop[x] < capRow) d = 0; else d++;
+      if (d < drainWeight[x]) drainWeight[x] = d;
+    }
+    var drained = false;
+    for (x = 0; x < W; x++) {
+      var w = 1 - drainWeight[x] / reach;
+      if (w <= 0 || bankTop[x] >= floorRow || (w < 1 && Math.random() >= w)) continue;
+      grid[bottom + x] = 0; energy[bottom + x] = 0;
+      rowCount[H - 1]--;
+      drained = true;
+    }
+    return drained;
+  }
+
   function render() {
-    pixels.fill(0);
+    // Rows above the highest grain and flying grain are air: neither cleared nor drawn, unless the last frame drew there
+    var from = 0;
+    while (from < H && rowCount[from] === 0) from++;
+    for (var k = 0; k < particles.length; k++) {
+      var py = Math.floor(particles[k].y / CONFIG.cell);
+      if (py < from) from = Math.max(0, py);
+    }
+    from = Math.max(0, from - 1); // the rim above the highest grain
+    var clearFrom = Math.min(from, drawnFrom);
+    pixels.fill(0, clearFrom * W);
     shimmering = 0;
     var gain = CONFIG.shimmerGain;
     for (var x = 0; x < W; x++) {
-      var depth = -1;
+      var depth = -1, run = from;
       top[x] = H;
-      for (var y = 0; y < H; y++) {
+      for (var y = from; y < H; y++) {
         var i = y * W + x, c = grid[i];
         if (c === 0) {
           depth = -1;
@@ -227,15 +282,18 @@
           continue;
         }
         if (!(c & FROZEN) && top[x] === H) top[x] = y;
+        if (depth < 0) run = y;
         depth = depth < 255 ? depth + 1 : 255;
         var f = depthShade[depth];
         var e = energy[i];
         if (e) { f *= 1 + gain * e; energy[i] = e - 1; shimmering++; }
         pixels[i] = colors[(c & 15) * LEVELS + level(f)];
       }
+      bankTop[x] = depth >= 0 ? run : H;
     }
     drawParticles();
-    ctx.putImageData(image, 0, 0);
+    ctx.putImageData(image, 0, 0, 0, clearFrom, W, H - clearFrom);
+    drawnFrom = from;
     dirty = false;
   }
 
@@ -314,7 +372,7 @@
         var dist = Math.sqrt(dx * dx + dy * dy);
         if (dist > r) continue;
         if (dist > hard && Math.random() > (r - dist) / (r - hard)) continue;
-        grid[i] = 0; energy[i] = 0; removed++;
+        grid[i] = 0; energy[i] = 0; removed++; rowCount[y]--;
         if (Math.random() < CONFIG.particleChance) spawnParticle(x, y, c);
       }
     }
@@ -430,6 +488,8 @@
     var c2 = oc.getContext("2d");
     var font = "700 " + px + "px Literata, Georgia, serif";
     c2.font = font;
+    var fit = W * CONFIG.cell * CONFIG.numberMaxWidth / c2.measureText(text).width;
+    if (fit < 1) { px = Math.floor(px * fit); font = "700 " + px + "px Literata, Georgia, serif"; c2.font = font; }
     var w = Math.ceil(c2.measureText(text).width) + 8, h = Math.ceil(px * 1.3);
     oc.width = w; oc.height = h;
     c2.font = font;
@@ -453,31 +513,16 @@
     return { w: maxX - minX + 1, h: maxY - minY + 1, bits: bits };
   }
 
-  // Hangs a number over the bank at [centre] (share of the width), or at the first of a few other places with
-  // room for it; false when the bank is too high everywhere.
-  function drop(text, centre) {
+  // Hangs a number at the top middle of the window; it falls when released. A bank that ends up over the band's height
+  // sinks back (drain()). False when the number does not fit.
+  function drop(text) {
     var m = rasterize(text);
-    if (!m.bits.length || m.w > W) return false;
-    var tries = [centre, 0.5, 0.35, 0.65, 0.2, 0.8];
-    for (var t = 0; t < tries.length; t++) if (dropAt(m, tries[t])) return true;
-    return false;
-  }
-
-  function dropAt(m, centre) {
-    var x0 = Math.max(0, Math.min(W - m.w, Math.round(W * centre - m.w / 2)));
-    var surface = H;
-    for (var x = x0; x < x0 + m.w; x++) {
-      for (var y = 0; y < surface; y++) if (grid[y * W + x] !== 0) { surface = y; break; }
-    }
-    var grains = m.bits.length / 2;
-    var capRow = H - capCells;
-    // Landed, the grains spread about as wide as the number: they must not pile over the band's height
-    if (surface - Math.ceil(grains / m.w) < capRow) return false;
-    var y0 = surface - 3 - m.h;
-    if (y0 < 0) return false;
+    if (!m.bits.length || m.w > W || m.h > H) return false;
+    var x0 = Math.max(0, Math.round((W - m.w) / 2));
+    var y0 = Math.max(0, Math.round(H * CONFIG.numberCenter - m.h / 2));
     for (var k = 0; k < m.bits.length; k += 2) {
-      var i = (y0 + m.bits[k + 1]) * W + x0 + m.bits[k];
-      if (grid[i] === 0) grid[i] = FROZEN | randomGrain();
+      var y = y0 + m.bits[k + 1], i = y * W + x0 + m.bits[k];
+      if (grid[i] === 0) { grid[i] = FROZEN | randomGrain(); rowCount[y]++; }
     }
     wake();
     setTimeout(release, CONFIG.holdMs);
@@ -490,8 +535,8 @@
     wake();
   }
 
-  function enqueue(text, centre) {
-    queue.push([text, centre]);
+  function enqueue(text) {
+    queue.push(text);
     pump();
   }
 
@@ -501,8 +546,7 @@
     dropTimer = setTimeout(function () {
       dropTimer = 0;
       if (!running) return;
-      var next = queue.shift();
-      drop(next[0], next[1]);
+      drop(queue.shift());
       lastDrop = Date.now();
       pump();
     }, wait);
@@ -527,7 +571,7 @@
         seen.add(en.target);
         io.unobserve(en.target);
         var n = Array.prototype.indexOf.call(sections, en.target) + 1;
-        enqueue(String(n), 0.22 + Math.random() * 0.56);
+        enqueue(String(n));
       });
     }, { threshold: 0.3 });
     sections.forEach(function (s) { io.observe(s); });
@@ -559,7 +603,7 @@
     if (!started) {
       started = true;
       fontReady().then(function () {
-        setTimeout(function () { enqueue("67", 0.5); watchSections(); }, CONFIG.firstDropMs);
+        setTimeout(function () { enqueue("67"); watchSections(); }, CONFIG.firstDropMs);
       });
       setTimeout(showHint, CONFIG.hintDelayMs);
     } else {

@@ -13,9 +13,9 @@ them as they are.
   self-hosted Google Play badges; `img/<lang>/` holds the screens that show app words, the og image and the badge for
   that language
 - `js/sand.js` – the live sand along the bottom of the window (hand-written, not generated): a cut-down port of the
-  app's falling-sand rules, dug with the mouse or a finger; a "67" made of sand drops in on load and each section's
-  number once when scrolled into view. Tuning (colours, speeds, brush, number sizes) is in its `CONFIG` object; the
-  band's heights are the `--sand-h` / `--sand-air` CSS variables in `src/template.html`. It draws nothing while the
+  app's falling-sand rules, dug with the mouse or a finger; a big "67" made of sand hangs at the top middle of the
+  window on load and falls into the bank, and each section's number once when scrolled into view. Tuning (colours, speeds, brush, number sizes) is in its `CONFIG` object; the
+  bank's greatest height is the `--sand-h` CSS variable in `src/template.html`. It draws nothing while the
   sand is still, shows the static `img/sand.png` strip under `prefers-reduced-motion`, and the corner button hides it
   (remembered in `localStorage`)
 - `fonts/` – Literata (the app's reading font) as WOFF2 subsets per script, with its licence `OFL.txt`.

@@ -241,15 +241,14 @@
     .langs { margin: 16px 0; }
     .langs a[aria-current] { color: var(--ink); font-weight: 600; text-decoration: none; }
 
-    /* Live sand along the bottom of the window (js/sand.js): --sand-h is the bank's greatest height,
-       --sand-air the room above it where a number made of sand hangs before it falls */
-    :root { --sand-h: clamp(91px, 15.6vh, 195px); --sand-air: 110px; }
+    /* Live sand along the bottom of the window (js/sand.js): --sand-h is the bank's greatest height. The canvas
+       covers the whole window, so a number made of sand can hang at the top and fall into the bank. */
+    :root { --sand-h: clamp(91px, 15.6vh, 195px); }
     .sand-box, .sand-brush, .sand-toggle { display: none; }
     html.sand body { padding-bottom: var(--sand-h); }
     html.sand .sand-box {
       display: block;
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-      height: calc(var(--sand-h) + var(--sand-air));
+      position: fixed; inset: 0; z-index: 20;
       overflow: hidden;
       pointer-events: none;
     }
@@ -260,7 +259,7 @@
     html.sand:not(.sand-static) .hero::after { display: none; } /* the live bank takes its place */
     html.sand-static .sand-box canvas { display: none; }
     html.sand-static .sand-box {
-      height: var(--sand-h);
+      top: auto; height: var(--sand-h);
       background: url("../img/sand.png") repeat-x bottom / auto 70%;
       image-rendering: pixelated;
     }
@@ -300,7 +299,7 @@
     }
 
     @media (max-width: 760px) {
-      :root { --sand-h: clamp(73px, 13vh, 117px); --sand-air: 84px; }
+      :root { --sand-h: clamp(73px, 13vh, 117px); }
       .hero { padding-top: 32px; }
       .hero .wrap { grid-template-columns: 1fr; }
       .hero .phone { max-width: 260px; transform: none; }
@@ -455,7 +454,7 @@
 <button class="sand-toggle" type="button" data-hide="Sembunyikan pasir" data-show="Tampilkan pasir"
         aria-label="Sembunyikan pasir" title="Sembunyikan pasir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
   stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-<script src="../js/sand.js?v=50ea356d68" defer></script>
+<script src="../js/sand.js?v=d88c4dc8c5" defer></script>
 
 </body>
 </html>
