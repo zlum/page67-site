@@ -18,8 +18,16 @@
     cell: 1.5,                  // CSS px per grain, as the app's 1.5 dp; rounded to whole device pixels (cellSize())
     fillMin: 0.48,              // the first bank's height, as a share of the band (--sand-h), lowest ...
     fillMax: 0.74,              // ... and highest along its waves
-    stepsPerSecond: 280,        // fall speed in cells per second: the app's 420 dp/s at 1.5 px cells
+    stepsPerSecond: 280,        // steps per second: the app's top speed of 420 dp/s, one cell per step at 1.5 px cells
     maxStepsPerFrame: 8,
+    // Grain speeds as SandWorld's, in 1/SPEED_MAX of a cell per step (SandEngine.newWorld at 280 steps/s):
+    startSpeed: 585,            // a released number's grains start at 60 dp/s ...
+    acceleration: 70,           // ... and gain 2000 dp/s², up to one cell per step
+    surfaceSpeed: 585,          // a dug or slid grain at the surface starts at 60 dp/s ...
+    collapseSpeed: 4096,        // ... one under surfaceLayers grains or more at top speed (collapseSpeedDp)
+    surfaceLayers: 10,
+    startJitter: 0.6,           // a released or surface grain waits a random part of its first move, up to this share
+    edgeDropChance: 0.05,       // a grain on the edge of a moving stream sometimes moves one cell more
     brushPx: 22,                // brush radius for the mouse ...
     touchBrushPx: 30,           // ... and for a finger (the app: 42 dp)
     brushHardness: 0.74,        // share of the radius cleared for sure; the rim is cleared at random (ragged edge)
@@ -36,9 +44,6 @@
     numberPxNarrow: 216,        // ... and narrow ones (<= 760 px, as in the page's CSS)
     numberMaxWidth: 0.8,        // a number is at most this share of the window wide (the app's numberMaxWidthFraction)
     numberCenter: 0.17,         // its middle hangs this far down the window (the app's numberCenterFraction)
-    drainEverySteps: 3,         // where the bank stands over --sand-h, it sinks one grain every this many steps ...
-    drainReach: 0.25,           // ... and so does the bank this share of the width around it, less towards the edges,
-    drainFloor: 0.4,            // but never below this share of --sand-h
     hintDelayMs: 2600,          // the "Drag to dig" hint shows this long after load ...
     hintMs: 9000,               // ... for this long, unless the visitor digs first
     numberFont: 'Roboto, "Helvetica Neue", Arial, sans-serif', // the app's Typeface SANS_SERIF bold (Roboto)
@@ -59,11 +64,13 @@
     quartzShare: 0.005,         // bright quartz flecks: the lightest grain colour mixed towards quartzTarget
     quartzTarget: 0xF4F6F8,
     quartzMix: 0.8,
-    shimmer: 8,                 // energy a moving grain builds up (the app's MOTION_MAX); it fades once it stops
+    motionMax: 120,             // shimmer energy (SandWorld's MOTION_MAX): a grain gains motionGain per move ...
+    motionGain: 4,
+    motionDecay: 10,            // ... and loses this per render, so it fades out after the grain stops
     shimmerBoostFine: 6,        // fine levels a grain at full energy brightens (1.5 levels)
     sparkleChance: 0.18,        // share of grains at full energy that sparkle in a frame ...
     sparkleBoostFine: 8,        // ... brightening this much more, with the glint colour
-    streakCells: 4,             // a falling grain trails a fading streak this long (6 dp) ...
+    streakCells: 4,             // a grain falling at top speed trails a fading streak this long (6 dp), shorter when slower ...
     streakOpacity: 0.45,        // ... this opaque right above it
   };
 
@@ -75,6 +82,7 @@
   CONFIG.cell = cellSize();
 
   var FROZEN = 0x80;
+  var SPEED_MAX = 4096;
   var KEY_OFF = "page67-sand";
   var KEY_DUG = "page67-sand-dug";
 
@@ -159,6 +167,7 @@
 
   var W = 0, H = 0, capCells = 0;
   var grid = null, energy = null;
+  var speed = null, travel = null; // per cell: a moving grain's speed and the part of a cell it has travelled
   var top = null;          // per column: row of the highest loose grain, H when none (for the "is this sand?" test)
   var bankTop = null;      // per column: top row of the unbroken sand standing on the bottom, H when none
   var rowCount = null;     // grains per row, so steps and renders skip the empty air above the bank
@@ -180,36 +189,50 @@
     return { width: box.clientWidth, height: box.clientHeight, cap: cap };
   }
 
+  // Builds the grid for the window's size. On a resize every grain keeps its place on the screen, measured from the
+  // bottom left (the bank stands on the bottom edge), also when the zoom changes the cell size. Columns that leave
+  // on the right are gone; new ones on the right continue the bank at the height of the old right edge. A hanging
+  // number keeps hanging.
   function build() {
-    var cell = cellSize();
-    var zoomed = cell !== CONFIG.cell; // the browser zoom changed: keep the grains, new cell size
+    var oldCell = CONFIG.cell, cell = cellSize();
     CONFIG.cell = cell;
     var m = measure();
-    var nw = Math.max(1, Math.ceil(m.width / CONFIG.cell));
-    var nh = Math.max(1, Math.ceil(m.height / CONFIG.cell));
-    capCells = Math.round(m.cap / CONFIG.cell);
-    if (!zoomed && nw === W && nh === H) return;
+    var nw = Math.max(1, Math.ceil(m.width / cell));
+    var nh = Math.max(1, Math.ceil(m.height / cell));
+    capCells = Math.round(m.cap / cell);
+    if (grid && cell === oldCell && nw === W && nh === H) return;
     var ng = new Uint8Array(nw * nh);
-    if (grid) {
-      // Keep each column's sand, resampled to the new width and standing on the bottom; a hanging number lets go.
-      var rows = Math.min(H, nh);
-      for (var x = 0; x < nw; x++) {
-        var sx = Math.min(W - 1, Math.floor(x * W / nw));
-        for (var k = 0; k < rows; k++) ng[(nh - 1 - k) * nw + x] = grid[(H - 1 - k) * W + sx] & ~FROZEN;
-      }
-    } else {
+    var ns = new Uint16Array(nw * nh), nt = new Uint16Array(nw * nh), ne = new Uint8Array(nw * nh);
+    if (!grid) {
       fill(ng, nw, nh);
+    } else {
+      var edge = 0; // height of the old right edge's bank, in CSS px
+      for (var ey = H - 1; ey >= 0 && grid[ey * W + W - 1] !== 0; ey--) edge += oldCell;
+      for (var x = 0; x < nw; x++) {
+        var ox = Math.floor((x + 0.5) * cell / oldCell);
+        if (ox >= W) {
+          var hh = Math.min(nh, Math.max(0, Math.round(edge / cell + (Math.random() - 0.5) * 2)));
+          for (var y = nh - hh; y < nh; y++) ng[y * nw + x] = randomGrain();
+          continue;
+        }
+        for (var ny = nh - 1; ny >= 0; ny--) {
+          var oy = H - 1 - Math.floor((nh - 1 - ny + 0.5) * cell / oldCell);
+          if (oy < 0) break;
+          var o = oy * W + ox, n = ny * nw + x;
+          ng[n] = grid[o];
+          if (cell === oldCell) { ns[n] = speed[o]; nt[n] = travel[o]; ne[n] = energy[o]; }
+        }
+      }
     }
-    W = nw; H = nh; grid = ng;
+    W = nw; H = nh; grid = ng; speed = ns; travel = nt; energy = ne;
     rowCount = new Int32Array(H);
     for (var i = 0; i < grid.length; i++) if (grid[i] !== 0) rowCount[(i / W) | 0]++;
     drawnFrom = 0;
-    energy = new Uint8Array(W * H);
-    top = new Int32Array(W);
+    top = new Int32Array(W).fill(H);
     bankTop = new Int32Array(W).fill(H);
     canvas.width = W; canvas.height = H;
-    canvas.style.width = W * CONFIG.cell + "px";
-    canvas.style.height = H * CONFIG.cell + "px";
+    canvas.style.width = W * cell + "px";
+    canvas.style.height = H * cell + "px";
     image = ctx.createImageData(W, H);
     pixels = new Uint32Array(image.data.buffer);
     wake();
@@ -228,72 +251,72 @@
     }
   }
 
-  // One step of the rules: bottom-up, so a grain moves at most one cell; rows alternate their scan direction.
+  // One step of SandWorld's rules, bottom-up, so a grain moves at most once. A grain falls straight down, or
+  // diagonally when the cell below is taken and one below-left or below-right is free. It gathers speed and moves only
+  // once a whole cell of travel is gathered. Blocked by a grain that is still falling, it keeps its speed and waits;
+  // on still sand it comes to rest. A grain on the edge of a stream sometimes moves one cell more.
   function step() {
-    var moved = false;
-    var dir = (stepCount++ & 1) ? 1 : -1;
-    if (stepCount % CONFIG.drainEverySteps === 0 && drain()) moved = true;
+    var moved = false, frame = stepCount++;
+    var MAX = SPEED_MAX, layers = CONFIG.surfaceLayers;
     for (var y = H - 2; y >= 0; y--) {
-      dir = -dir;
       if (rowCount[y] === 0) continue;
-      var row = y * W, below = row + W;
+      var leftToRight = ((y + frame) & 1) === 0;
+      var row = y * W;
       for (var k = 0; k < W; k++) {
-        var x = dir > 0 ? k : W - 1 - k;
+        var x = leftToRight ? k : W - 1 - k;
         var i = row + x, c = grid[i];
         if (c === 0 || (c & FROZEN)) continue;
-        var to = -1;
-        if (grid[below + x] === 0) {
-          to = below + x;
+        var below = i + W, dir;
+        if (grid[below] === 0) {
+          dir = 0;
         } else {
-          var s = Math.random() < 0.5 ? -1 : 1;
-          var nx = x + s;
-          if (nx >= 0 && nx < W && grid[below + nx] === 0 && grid[row + nx] === 0) to = below + nx;
+          var left = x > 0 && grid[below - 1] === 0, right = x < W - 1 && grid[below + 1] === 0;
+          if (left && right) dir = Math.random() < 0.5 ? 1 : -1;
+          else if (left) dir = -1;
+          else if (right) dir = 1;
           else {
-            nx = x - s;
-            if (nx >= 0 && nx < W && grid[below + nx] === 0 && grid[row + nx] === 0) to = below + nx;
+            if (speed[i] !== 0) {
+              if (speed[below] !== 0) { moved = true; continue; } // behind a falling grain: wait
+              speed[i] = 0; travel[i] = 0;                          // on still sand: rest
+            }
+            continue;
           }
         }
-        if (to >= 0) {
-          grid[to] = c; grid[i] = 0;
-          var e = energy[i] + 2;
-          energy[to] = e > CONFIG.shimmer ? CONFIG.shimmer : e;
-          energy[i] = 0;
-          rowCount[y]--; rowCount[y + 1]++;
-          moved = true;
+        var sp = speed[i], tr = travel[i];
+        if (sp === 0) {
+          var d = 0;
+          for (var above = i - W; d < layers && above >= 0 && grid[above] !== 0; above -= W) d++;
+          if (d >= layers) sp = CONFIG.collapseSpeed;
+          else {
+            // Near the top: a surface grain eases into motion (deeper ones less), so slopes trickle for a while
+            sp = CONFIG.surfaceSpeed + ((CONFIG.collapseSpeed - CONFIG.surfaceSpeed) * d / layers | 0);
+            tr = Math.random() * CONFIG.startJitter * MAX | 0;
+          }
+        } else {
+          sp = Math.min(MAX, sp + CONFIG.acceleration);
         }
+        tr += sp;
+        moved = true;
+        if (tr < MAX) { speed[i] = sp; travel[i] = tr; continue; }
+        tr -= MAX;
+        var dest = below + dir, gain = CONFIG.motionGain;
+        if (y + 2 < H && Math.random() < CONFIG.edgeDropChance &&
+            ((x > 0 && grid[i - 1] === 0) || (x < W - 1 && grid[i + 1] === 0) || (y > 0 && grid[i - W] === 0))) {
+          var under = dest + W, nx = x + dir;
+          if (grid[under] === 0) { dest = under; gain *= 2; }
+          else if (dir !== 0 && nx + dir >= 0 && nx + dir < W && grid[under + dir] === 0) { dest = under + dir; gain *= 2; }
+        }
+        grid[dest] = c; grid[i] = 0;
+        var e = energy[i] + gain;
+        energy[dest] = e > CONFIG.motionMax ? CONFIG.motionMax : e;
+        energy[i] = 0;
+        var landed = dest >= (H - 1) * W; // the bottom row never moves
+        speed[dest] = landed ? 0 : sp; travel[dest] = landed ? 0 : tr;
+        speed[i] = 0; travel[i] = 0;
+        rowCount[y]--; rowCount[(dest / W) | 0]++;
       }
     }
     return moved;
-  }
-
-  // Where the bank stands over the band's height, it sinks: columns lose their bottom grain, so the sand above drops
-  // one cell. Columns near the overflow sink too, less the further away, so a landed number sinks as a mound with
-  // its peak, not cut off flat. Big numbers keep landing, and the bank stays within --sand-h.
-  var drainWeight = null;
-  function drain() {
-    var capRow = H - capCells, bottom = (H - 1) * W, reach = Math.max(1, W * CONFIG.drainReach);
-    var floorRow = H - Math.round(capCells * CONFIG.drainFloor);
-    if (!drainWeight || drainWeight.length !== W) drainWeight = new Float32Array(W);
-    var over = false, d = Infinity, x;
-    for (x = 0; x < W; x++) { // distance to the nearest column over the height, from the left ...
-      if (bankTop[x] < capRow) { d = 0; over = true; } else d++;
-      drainWeight[x] = d;
-    }
-    if (!over) return false;
-    d = Infinity;
-    for (x = W - 1; x >= 0; x--) { // ... and from the right
-      if (bankTop[x] < capRow) d = 0; else d++;
-      if (d < drainWeight[x]) drainWeight[x] = d;
-    }
-    var drained = false;
-    for (x = 0; x < W; x++) {
-      var w = 1 - drainWeight[x] / reach;
-      if (w <= 0 || bankTop[x] >= floorRow || (w < 1 && Math.random() >= w)) continue;
-      grid[bottom + x] = 0; energy[bottom + x] = 0;
-      rowCount[H - 1]--;
-      drained = true;
-    }
-    return drained;
   }
 
   function render() {
@@ -308,8 +331,8 @@
     var clearFrom = Math.min(from, drawnFrom);
     pixels.fill(0, clearFrom * W);
     shimmering = 0;
-    var depthFine = CONFIG.depthFine, boost = CONFIG.shimmerBoostFine, MAXE = CONFIG.shimmer;
-    var S = CONFIG.streakCells;
+    var depthFine = CONFIG.depthFine, boost = CONFIG.shimmerBoostFine, MAXE = CONFIG.motionMax;
+    var S = CONFIG.streakCells, decay = CONFIG.motionDecay;
     for (var x = 0; x < W; x++) {
       var depth = -1, run = from;
       top[x] = H;
@@ -333,12 +356,15 @@
         if (e) {
           f += Math.round(e * boost / MAXE);
           if (Math.random() * MAXE < CONFIG.sparkleChance * e) { f += CONFIG.sparkleBoostFine; glint = true; }
-          energy[i] = e - 1; shimmering++;
-          // A falling grain trails a streak of its colour in the air above it, fading upwards
-          if (depth === 0) {
+          energy[i] = e > decay ? e - decay : 0; shimmering++;
+        }
+        // A falling grain trails a streak of its colour in the air above it, fading upwards, shorter when slower
+        if (depth === 0 && speed[i] !== 0) {
+          var len = Math.round(S * speed[i] / SPEED_MAX);
+          if (len > 0) {
             var rgbS = colors[v * FINE + depthFine[0]];
-            for (var k = 1; k <= S && y - k >= 0 && grid[i - k * W] === 0; k++) {
-              var a = Math.round(streakAlpha * (S - k + 1) / S * e / MAXE);
+            for (var k = 1; k <= len && y - k >= 0 && grid[i - k * W] === 0; k++) {
+              var a = Math.round(streakAlpha * (len - k + 1) / len);
               var j = i - k * W;
               if (a > (pixels[j] >>> 24 & 255) || !littleEndian) {
                 pixels[j] = littleEndian ? ((rgbS & 0x00FFFFFF) | (a << 24)) >>> 0 : ((rgbS & 0xFFFFFF00) | a) >>> 0;
@@ -432,7 +458,7 @@
         var dist = Math.sqrt(dx * dx + dy * dy);
         if (dist > r) continue;
         if (dist > hard && Math.random() > (r - dist) / (r - hard)) continue;
-        grid[i] = 0; energy[i] = 0; removed++; rowCount[y]--;
+        grid[i] = 0; energy[i] = 0; speed[i] = 0; travel[i] = 0; removed++; rowCount[y]--;
         if (Math.random() < CONFIG.particleChance) spawnParticle(x, y, c);
       }
     }
@@ -573,12 +599,17 @@
     return { w: maxX - minX + 1, h: maxY - minY + 1, bits: bits };
   }
 
-  // Hangs a number at the top middle of the window; it falls when released. A bank that ends up over the band's height
-  // sinks back (drain()). False when the number does not fit.
-  function drop(text) {
+  // Hangs a number at the top middle of the window; it falls when released, as in the app. False when it does not
+  // fit, or when the bank under it already stands over the band's height (--sand-h) and the visitor has not dug it
+  // down: the first "67" always drops.
+  function drop(text, always) {
     var m = rasterize(text);
     if (!m.bits.length || m.w > W || m.h > H) return false;
     var x0 = Math.max(0, Math.round((W - m.w) / 2));
+    if (!always) {
+      var capRow = H - capCells;
+      for (var cx = x0; cx < x0 + m.w; cx++) if (bankTop[cx] < capRow) return false;
+    }
     var y0 = Math.max(0, Math.round(H * CONFIG.numberCenter - m.h / 2));
     for (var k = 0; k < m.bits.length; k += 2) {
       var y = y0 + m.bits[k + 1], i = y * W + x0 + m.bits[k];
@@ -591,7 +622,13 @@
 
   function release() {
     if (!grid) return;
-    for (var i = 0; i < grid.length; i++) if (grid[i] & FROZEN) grid[i] &= ~FROZEN;
+    // SandWorld.releaseFrozen: every grain starts at startSpeed, after a random part of its first move
+    for (var i = 0; i < grid.length; i++) {
+      if (!(grid[i] & FROZEN)) continue;
+      grid[i] &= ~FROZEN;
+      speed[i] = CONFIG.startSpeed;
+      travel[i] = Math.random() * CONFIG.startJitter * SPEED_MAX | 0;
+    }
     wake();
   }
 
@@ -606,7 +643,8 @@
     dropTimer = setTimeout(function () {
       dropTimer = 0;
       if (!running) return;
-      drop(queue.shift());
+      var text = queue.shift();
+      drop(text, text === "67");
       lastDrop = Date.now();
       pump();
     }, wait);
