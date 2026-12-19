@@ -46,5 +46,8 @@
   "languages": "Bahasa",
   "legal": "Judul Project Gutenberg berstatus domain publik di Amerika Serikat; periksa hukum di negaramu sebelum mengunduh. Page67 tidak berafiliasi dengan Project Gutenberg. Donasi opsional melalui Google Play mendukung aplikasi ini. Google Play dan logo Google Play adalah merek dagang Google LLC.",
   "og_img_alt": "Ikon Page67 dan halaman buku yang setengah terkubur pasir keemasan",
-  "contact": "Kontak"
+  "contact": "Kontak",
+  "sand_hint": "Geser untuk menggali",
+  "sand_hide": "Sembunyikan pasir",
+  "sand_show": "Tampilkan pasir"
 }

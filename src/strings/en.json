@@ -46,5 +46,8 @@
   "languages": "Languages",
   "legal": "Project Gutenberg titles are public domain in the United States; check your local laws before downloading. Page67 has no affiliation with Project Gutenberg. Optional donations through Google Play support the app. Google Play and the Google Play logo are trademarks of Google LLC.",
   "og_img_alt": "Page67 app icon and a book page half buried in golden sand",
-  "contact": "Contact"
+  "contact": "Contact",
+  "sand_hint": "Drag to dig",
+  "sand_hide": "Hide the sand",
+  "sand_show": "Show the sand"
 }

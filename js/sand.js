@@ -1,0 +1,593 @@
+/*
+ * Page67's sand on the website: a band of falling sand along the bottom of the window that visitors dig away
+ * with the mouse or a finger. A "67" made of sand drops in on load, and each section's number drops in once
+ * when it is scrolled into view, topping the bank up.
+ *
+ * A cut-down port of the app's SandWorld rules (page67 repo: app/.../sand/SandWorld.kt, docs/PLAN-site-sand.md):
+ * one byte per cell, 0 = air, 1..6 = ordinary colours, 7 = dark fleck, 8 = quartz fleck, bit 0x80 = frozen
+ * (held in the air). A grain falls straight down, else one cell diagonally down. Nothing is drawn or stepped
+ * once the sand is still: the frame loop stops until something wakes it (a dig, a drop, a resize).
+ *
+ * No library and no build step; the page's markup and CSS are in src/template.html.
+ */
+(function () {
+  "use strict";
+
+  var CONFIG = {
+    cell: 3,                    // CSS px per grain (the app: 1.5 dp)
+    fillMin: 0.48,              // the first bank's height, as a share of the band (--sand-h), lowest ...
+    fillMax: 0.74,              // ... and highest along its waves
+    stepsPerSecond: 140,        // fall speed in cells per second: the app's 420 dp/s at 3 px cells
+    maxStepsPerFrame: 4,
+    brushPx: 22,                // brush radius for the mouse ...
+    touchBrushPx: 30,           // ... and for a finger (the app: 42 dp)
+    brushHardness: 0.74,        // share of the radius cleared for sure; the rim is cleared at random (ragged edge)
+    particleChance: 0.3,        // share of dug grains that fly off
+    particleLifeMs: 450,
+    particleSpeed: [60, 240],   // px/s, random direction
+    particleLift: 140,          // px/s upwards on top
+    particleGravity: 1800,      // px/s²
+    maxParticles: 700,
+    holdMs: 700,                // a dropped number hangs this long before it falls (the app's numberHoldMillis)
+    firstDropMs: 900,           // the "67" appears this long after the page is shown
+    dropGapMs: 1400,            // at least this long between two numbers
+    numberPx: 72,               // height of a dropped number's font, wide screens ...
+    numberPxNarrow: 54,         // ... and narrow ones (<= 760 px, as in the page's CSS)
+    hintDelayMs: 2600,          // the "Drag to dig" hint shows this long after load ...
+    hintMs: 9000,               // ... for this long, unless the visitor digs first
+    // SandColors.Default of the app; flecks and quartz as in its new look
+    palette: [0xE2C48A, 0xD9B87A, 0xCFAE6E, 0xE8CF9C, 0xC9A463, 0xDDBF85],
+    fleck: 0xA8875A,
+    quartz: 0xF6E9CC,
+    fleckShare: 0.035,
+    quartzShare: 0.02,
+    shadeSurface: 1.16,         // brightness of the top grain of a column
+    shadeTop: 1.04,             // just below it ...
+    shadeDeep: 0.74,            // ... falling towards this deep down
+    depthCells: 14,             // how quickly (cells) the shade falls with depth
+    rim: [110, 80, 40, 40],     // soft shadow (r, g, b, alpha) in air touching sand
+    shimmer: 8,                 // energy a moving grain builds up; it brightens the grain and fades once it stops
+    shimmerGain: 0.03,          // brightness per unit of energy
+  };
+
+  var FROZEN = 0x80;
+  var KEY_OFF = "page67-sand";
+  var KEY_DUG = "page67-sand-dug";
+
+  var root = document.documentElement;
+  var box = document.querySelector(".sand-box");
+  var toggle = document.querySelector(".sand-toggle");
+  if (!box || !toggle) return;
+  var canvas = box.querySelector("canvas");
+  var hint = box.querySelector(".sand-hint");
+  var brush = document.querySelector(".sand-brush");
+  var ctx = canvas.getContext("2d");
+  var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced) root.classList.add("sand-static");
+
+  // ---- Colours: every variant at every brightness level, packed for a Uint32 view of ImageData (RGBA bytes)
+
+  var LEVELS = 64, LO = 0.6, HI = 1.5;
+  var littleEndian = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
+  function pack(r, g, b, a) {
+    return littleEndian ? ((a << 24) | (b << 16) | (g << 8) | r) >>> 0 : ((r << 24) | (g << 16) | (b << 8) | a) >>> 0;
+  }
+  var base = CONFIG.palette.concat([CONFIG.fleck, CONFIG.quartz]);
+  var colors = new Uint32Array((base.length + 1) * LEVELS);
+  for (var v = 1; v <= base.length; v++) {
+    var rgb = base[v - 1];
+    for (var l = 0; l < LEVELS; l++) {
+      var f = LO + (HI - LO) * l / (LEVELS - 1);
+      colors[v * LEVELS + l] = pack(
+        Math.min(255, Math.round(((rgb >> 16) & 255) * f)),
+        Math.min(255, Math.round(((rgb >> 8) & 255) * f)),
+        Math.min(255, Math.round((rgb & 255) * f)), 255);
+    }
+  }
+  function level(f) {
+    var l = Math.round((f - LO) / (HI - LO) * (LEVELS - 1));
+    return l < 0 ? 0 : l >= LEVELS ? LEVELS - 1 : l;
+  }
+  var rimColor = pack(CONFIG.rim[0], CONFIG.rim[1], CONFIG.rim[2], CONFIG.rim[3]);
+  var depthShade = new Float32Array(256);
+  for (var d = 0; d < 256; d++) {
+    depthShade[d] = d === 0 ? CONFIG.shadeSurface
+      : CONFIG.shadeDeep + (CONFIG.shadeTop - CONFIG.shadeDeep) * Math.exp(-(d - 1) / CONFIG.depthCells);
+  }
+
+  function randomGrain() {
+    var r = Math.random();
+    if (r < CONFIG.fleckShare) return 7;
+    if (r < CONFIG.fleckShare + CONFIG.quartzShare) return 8;
+    return 1 + Math.floor(Math.random() * 6);
+  }
+
+  // ---- The world
+
+  var W = 0, H = 0, capCells = 0;
+  var grid = null, energy = null;
+  var top = null;          // per column: row of the highest loose grain, H when none (for the "is this sand?" test)
+  var image = null, pixels = null;
+  var particles = [];
+  var active = false;      // the last step moved something
+  var dirty = false;       // the picture must be redrawn
+  var shimmering = 0;      // grains still shimmering after the last render
+  var raf = 0, lastTime = 0, stepDebt = 0, stepCount = 0;
+  var started = false, running = false;
+
+  function measure() {
+    var probe = document.createElement("div");
+    probe.style.cssText = "position:absolute;visibility:hidden;height:var(--sand-h)";
+    box.appendChild(probe);
+    var cap = probe.offsetHeight;
+    box.removeChild(probe);
+    return { width: box.clientWidth, height: box.clientHeight, cap: cap };
+  }
+
+  function build() {
+    var m = measure();
+    var nw = Math.max(1, Math.ceil(m.width / CONFIG.cell));
+    var nh = Math.max(1, Math.ceil(m.height / CONFIG.cell));
+    capCells = Math.round(m.cap / CONFIG.cell);
+    if (nw === W && nh === H) return;
+    var ng = new Uint8Array(nw * nh);
+    if (grid) {
+      // Keep each column's sand, resampled to the new width and standing on the bottom; a hanging number lets go.
+      var rows = Math.min(H, nh);
+      for (var x = 0; x < nw; x++) {
+        var sx = Math.min(W - 1, Math.floor(x * W / nw));
+        for (var k = 0; k < rows; k++) ng[(nh - 1 - k) * nw + x] = grid[(H - 1 - k) * W + sx] & ~FROZEN;
+      }
+    } else {
+      fill(ng, nw, nh);
+    }
+    W = nw; H = nh; grid = ng;
+    energy = new Uint8Array(W * H);
+    top = new Int32Array(W);
+    canvas.width = W; canvas.height = H;
+    canvas.style.width = W * CONFIG.cell + "px";
+    canvas.style.height = H * CONFIG.cell + "px";
+    image = ctx.createImageData(W, H);
+    pixels = new Uint32Array(image.data.buffer);
+    wake();
+  }
+
+  // The first bank: uneven, a few long waves
+  function fill(g, w, h) {
+    var waves = [];
+    for (var i = 0; i < 3; i++) waves.push([Math.random() * Math.PI * 2, (i + 1) * (0.6 + Math.random() * 0.8)]);
+    for (var x = 0; x < w; x++) {
+      var s = 0;
+      for (var j = 0; j < waves.length; j++) s += Math.sin(waves[j][0] + x / w * Math.PI * 2 * waves[j][1]) / (j + 1);
+      var share = CONFIG.fillMin + (CONFIG.fillMax - CONFIG.fillMin) * (0.5 + s / 3.6);
+      var hh = Math.min(h, Math.round(capCells * share));
+      for (var y = h - hh; y < h; y++) g[y * w + x] = randomGrain();
+    }
+  }
+
+  // One step of the rules: bottom-up, so a grain moves at most one cell; rows alternate their scan direction.
+  function step() {
+    var moved = false;
+    var dir = (stepCount++ & 1) ? 1 : -1;
+    for (var y = H - 2; y >= 0; y--) {
+      var row = y * W, below = row + W;
+      for (var k = 0; k < W; k++) {
+        var x = dir > 0 ? k : W - 1 - k;
+        var i = row + x, c = grid[i];
+        if (c === 0 || (c & FROZEN)) continue;
+        var to = -1;
+        if (grid[below + x] === 0) {
+          to = below + x;
+        } else {
+          var s = Math.random() < 0.5 ? -1 : 1;
+          var nx = x + s;
+          if (nx >= 0 && nx < W && grid[below + nx] === 0 && grid[row + nx] === 0) to = below + nx;
+          else {
+            nx = x - s;
+            if (nx >= 0 && nx < W && grid[below + nx] === 0 && grid[row + nx] === 0) to = below + nx;
+          }
+        }
+        if (to >= 0) {
+          grid[to] = c; grid[i] = 0;
+          var e = energy[i] + 2;
+          energy[to] = e > CONFIG.shimmer ? CONFIG.shimmer : e;
+          energy[i] = 0;
+          moved = true;
+        }
+      }
+      dir = -dir;
+    }
+    return moved;
+  }
+
+  function render() {
+    pixels.fill(0);
+    shimmering = 0;
+    var gain = CONFIG.shimmerGain;
+    for (var x = 0; x < W; x++) {
+      var depth = -1;
+      top[x] = H;
+      for (var y = 0; y < H; y++) {
+        var i = y * W + x, c = grid[i];
+        if (c === 0) {
+          depth = -1;
+          if ((x > 0 && grid[i - 1] !== 0) || (x < W - 1 && grid[i + 1] !== 0) || (y < H - 1 && grid[i + W] !== 0)) {
+            pixels[i] = rimColor;
+          }
+          continue;
+        }
+        if (!(c & FROZEN) && top[x] === H) top[x] = y;
+        depth = depth < 255 ? depth + 1 : 255;
+        var f = depthShade[depth];
+        var e = energy[i];
+        if (e) { f *= 1 + gain * e; energy[i] = e - 1; shimmering++; }
+        pixels[i] = colors[(c & 15) * LEVELS + level(f)];
+      }
+    }
+    drawParticles();
+    ctx.putImageData(image, 0, 0);
+    dirty = false;
+  }
+
+  // ---- Flying grains (screen px inside the canvas, drawn as single cells over the sand)
+
+  function spawnParticle(x, y, c) {
+    if (particles.length >= CONFIG.maxParticles) return;
+    var a = Math.random() * Math.PI * 2;
+    var sp = CONFIG.particleSpeed[0] + Math.random() * (CONFIG.particleSpeed[1] - CONFIG.particleSpeed[0]);
+    particles.push({
+      x: (x + 0.5) * CONFIG.cell, y: (y + 0.5) * CONFIG.cell,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - CONFIG.particleLift,
+      life: CONFIG.particleLifeMs, color: colors[(c & 15) * LEVELS + level(1.1)],
+    });
+  }
+
+  function moveParticles(dt) {
+    var s = dt / 1000, n = 0;
+    for (var k = 0; k < particles.length; k++) {
+      var p = particles[k];
+      p.life -= dt;
+      if (p.life <= 0) continue;
+      p.vy += CONFIG.particleGravity * s;
+      p.x += p.vx * s; p.y += p.vy * s;
+      particles[n++] = p;
+    }
+    particles.length = n;
+  }
+
+  function drawParticles() {
+    for (var k = 0; k < particles.length; k++) {
+      var p = particles[k];
+      var x = Math.floor(p.x / CONFIG.cell), y = Math.floor(p.y / CONFIG.cell);
+      if (x >= 0 && x < W && y >= 0 && y < H) pixels[y * W + x] = p.color;
+    }
+  }
+
+  // ---- Frame loop: runs only while something moves, shimmers or flies
+
+  function wake() {
+    if (!running) return;
+    active = true; dirty = true;
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+
+  function frame(t) {
+    raf = 0;
+    var dt = lastTime ? Math.min(t - lastTime, 50) : 16;
+    lastTime = t;
+    if (active) {
+      stepDebt += dt * CONFIG.stepsPerSecond / 1000;
+      var n = Math.min(Math.floor(stepDebt), CONFIG.maxStepsPerFrame);
+      stepDebt = Math.min(stepDebt - n, 1);
+      for (var k = 0; k < n; k++) {
+        active = step();
+        if (active) dirty = true; else break;
+      }
+    }
+    if (particles.length) { moveParticles(dt); dirty = true; }
+    if (dirty || shimmering) render();
+    if (active || particles.length || shimmering) raf = requestAnimationFrame(frame);
+    else { lastTime = 0; stepDebt = 0; }
+  }
+
+  // ---- Digging
+
+  function eraseCircle(cx, cy, r) {
+    var hard = r * CONFIG.brushHardness, removed = 0;
+    var y0 = Math.max(0, Math.floor(cy - r)), y1 = Math.min(H - 1, Math.ceil(cy + r));
+    var x0 = Math.max(0, Math.floor(cx - r)), x1 = Math.min(W - 1, Math.ceil(cx + r));
+    for (var y = y0; y <= y1; y++) {
+      for (var x = x0; x <= x1; x++) {
+        var i = y * W + x, c = grid[i];
+        if (c === 0) continue;
+        var dx = x + 0.5 - cx, dy = y + 0.5 - cy;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist > r) continue;
+        if (dist > hard && Math.random() > (r - dist) / (r - hard)) continue;
+        grid[i] = 0; energy[i] = 0; removed++;
+        if (Math.random() < CONFIG.particleChance) spawnParticle(x, y, c);
+      }
+    }
+    return removed;
+  }
+
+  function eraseLine(a, b, r) {
+    var dx = b.x - a.x, dy = b.y - a.y;
+    var n = Math.max(1, Math.ceil(Math.sqrt(dx * dx + dy * dy) / (r * 0.5)));
+    var removed = 0;
+    for (var k = 1; k <= n; k++) removed += eraseCircle(a.x + dx * k / n, a.y + dy * k / n, r);
+    return removed;
+  }
+
+  function toCell(clientX, clientY) {
+    var rect = canvas.getBoundingClientRect();
+    return { x: (clientX - rect.left) / CONFIG.cell, y: (clientY - rect.top) / CONFIG.cell };
+  }
+
+  // Sand lies under this point: a loose grain at or above it in its column or a neighbouring one.
+  function overSand(clientX, clientY) {
+    if (!running || !root.classList.contains("sand")) return false;
+    var p = toCell(clientX, clientY);
+    if (p.x < 0 || p.x >= W || p.y < 0 || p.y >= H) return false;
+    var x = Math.floor(p.x), y = Math.floor(p.y);
+    for (var c = x - 1; c <= x + 1; c++) if (c >= 0 && c < W && top[c] <= y + 1) return true;
+    return false;
+  }
+
+  var dig = null;           // { id, last, r } while a pointer digs
+  var swallowClick = false; // the gesture began on sand: the click it ends with is not the page's
+
+  function onToggle(target) {
+    return target && target.closest && target.closest(".sand-toggle");
+  }
+
+  function dug() {
+    if (hint && hint.classList.contains("show")) hint.classList.remove("show");
+    hintDone = true;
+    try { localStorage.setItem(KEY_DUG, "1"); } catch (e) { /* private mode */ }
+  }
+
+  window.addEventListener("pointerdown", function (e) {
+    swallowClick = false;
+    if (dig || (e.pointerType === "mouse" && e.button !== 0) || onToggle(e.target)) return;
+    if (!overSand(e.clientX, e.clientY)) return;
+    e.preventDefault(); // no text selection, focus or image drag under the sand
+    swallowClick = true;
+    var r = (e.pointerType === "mouse" ? CONFIG.brushPx : CONFIG.touchBrushPx) / CONFIG.cell;
+    var p = toCell(e.clientX, e.clientY);
+    dig = { id: e.pointerId, last: p, r: r, touch: e.pointerType !== "mouse" };
+    if (eraseCircle(p.x, p.y, r)) { dug(); wake(); }
+  }, true);
+
+  window.addEventListener("pointermove", function (e) {
+    if (dig && e.pointerId === dig.id) {
+      var p = toCell(e.clientX, e.clientY);
+      if (eraseLine(dig.last, p, dig.r)) { dug(); wake(); }
+      dig.last = p;
+    }
+    if (e.pointerType === "mouse") hover(e);
+  }, true);
+
+  function endDig(e) {
+    if (!dig || e.pointerId !== dig.id) return;
+    dig = null;
+    setTimeout(function () { swallowClick = false; }, 0); // a click, if any, comes before this
+  }
+  window.addEventListener("pointerup", endDig, true);
+  window.addEventListener("pointercancel", endDig, true);
+
+  // A finger on sand digs instead of scrolling the page.
+  window.addEventListener("touchstart", function (e) {
+    if (dig && dig.touch) e.preventDefault();
+  }, { capture: true, passive: false });
+  window.addEventListener("touchmove", function (e) {
+    if (dig && dig.touch) e.preventDefault();
+  }, { capture: true, passive: false });
+
+  window.addEventListener("click", function (e) {
+    if (!swallowClick) return;
+    swallowClick = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+  window.addEventListener("contextmenu", function (e) {
+    if (dig) e.preventDefault();
+  }, true);
+
+  // The brush ring follows the mouse over the sand, in place of the cursor.
+  var brushShown = false;
+  function hover(e) {
+    var show = !!brush && (dig || (!onToggle(e.target) && overSand(e.clientX, e.clientY)));
+    if (show) {
+      brush.style.transform = "translate(" + (e.clientX - CONFIG.brushPx) + "px," + (e.clientY - CONFIG.brushPx) + "px)";
+    }
+    if (show !== brushShown) {
+      brushShown = show;
+      root.classList.toggle("sand-hover", show);
+    }
+  }
+  document.addEventListener("mouseleave", function () {
+    if (brushShown) { brushShown = false; root.classList.remove("sand-hover"); }
+  });
+
+  // ---- Numbers made of sand
+
+  var queue = [], dropTimer = 0, lastDrop = 0;
+
+  function rasterize(text) {
+    var px = window.innerWidth <= 760 ? CONFIG.numberPxNarrow : CONFIG.numberPx;
+    var oc = document.createElement("canvas");
+    var c2 = oc.getContext("2d");
+    var font = "700 " + px + "px Literata, Georgia, serif";
+    c2.font = font;
+    var w = Math.ceil(c2.measureText(text).width) + 8, h = Math.ceil(px * 1.3);
+    oc.width = w; oc.height = h;
+    c2.font = font;
+    c2.textBaseline = "middle";
+    c2.fillStyle = "#000";
+    c2.fillText(text, 4, h / 2);
+    var data = c2.getImageData(0, 0, w, h).data;
+    var cell = CONFIG.cell, cols = Math.ceil(w / cell), rows = Math.ceil(h / cell);
+    var bits = [], minX = cols, maxX = -1, minY = rows, maxY = -1;
+    for (var y = 0; y < rows; y++) {
+      for (var x = 0; x < cols; x++) {
+        var sx = Math.min(w - 1, Math.floor((x + 0.5) * cell)), sy = Math.min(h - 1, Math.floor((y + 0.5) * cell));
+        if (data[(sy * w + sx) * 4 + 3] > 110) {
+          bits.push(x, y);
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+      }
+    }
+    for (var k = 0; k < bits.length; k += 2) { bits[k] -= minX; bits[k + 1] -= minY; }
+    return { w: maxX - minX + 1, h: maxY - minY + 1, bits: bits };
+  }
+
+  // Hangs a number over the bank at [centre] (share of the width), or at the first of a few other places with
+  // room for it; false when the bank is too high everywhere.
+  function drop(text, centre) {
+    var m = rasterize(text);
+    if (!m.bits.length || m.w > W) return false;
+    var tries = [centre, 0.5, 0.35, 0.65, 0.2, 0.8];
+    for (var t = 0; t < tries.length; t++) if (dropAt(m, tries[t])) return true;
+    return false;
+  }
+
+  function dropAt(m, centre) {
+    var x0 = Math.max(0, Math.min(W - m.w, Math.round(W * centre - m.w / 2)));
+    var surface = H;
+    for (var x = x0; x < x0 + m.w; x++) {
+      for (var y = 0; y < surface; y++) if (grid[y * W + x] !== 0) { surface = y; break; }
+    }
+    var grains = m.bits.length / 2;
+    var capRow = H - capCells;
+    // Landed, the grains spread about as wide as the number: they must not pile over the band's height
+    if (surface - Math.ceil(grains / m.w) < capRow) return false;
+    var y0 = surface - 3 - m.h;
+    if (y0 < 0) return false;
+    for (var k = 0; k < m.bits.length; k += 2) {
+      var i = (y0 + m.bits[k + 1]) * W + x0 + m.bits[k];
+      if (grid[i] === 0) grid[i] = FROZEN | randomGrain();
+    }
+    wake();
+    setTimeout(release, CONFIG.holdMs);
+    return true;
+  }
+
+  function release() {
+    if (!grid) return;
+    for (var i = 0; i < grid.length; i++) if (grid[i] & FROZEN) grid[i] &= ~FROZEN;
+    wake();
+  }
+
+  function enqueue(text, centre) {
+    queue.push([text, centre]);
+    pump();
+  }
+
+  function pump() {
+    if (dropTimer || !queue.length || !running) return;
+    var wait = Math.max(0, lastDrop + CONFIG.dropGapMs - Date.now());
+    dropTimer = setTimeout(function () {
+      dropTimer = 0;
+      if (!running) return;
+      var next = queue.shift();
+      drop(next[0], next[1]);
+      lastDrop = Date.now();
+      pump();
+    }, wait);
+  }
+
+  function fontReady() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.race([
+      document.fonts.load("700 " + CONFIG.numberPx + "px Literata", "0123456789").catch(function () {}),
+      new Promise(function (ok) { setTimeout(ok, 1500); }),
+    ]);
+  }
+
+  // Each section drops its number once, when it comes into view.
+  function watchSections() {
+    if (!("IntersectionObserver" in window)) return;
+    var sections = document.querySelectorAll("main > section");
+    var seen = new Set();
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting || seen.has(en.target)) return;
+        seen.add(en.target);
+        io.unobserve(en.target);
+        var n = Array.prototype.indexOf.call(sections, en.target) + 1;
+        enqueue(String(n), 0.22 + Math.random() * 0.56);
+      });
+    }, { threshold: 0.3 });
+    sections.forEach(function (s) { io.observe(s); });
+  }
+
+  // ---- Hint, hide / show
+
+  var hintDone = false;
+  try { hintDone = localStorage.getItem(KEY_DUG) === "1"; } catch (e) { /* private mode */ }
+
+  function showHint() {
+    if (hintDone || !hint || !running) return;
+    hint.classList.add("show");
+    setTimeout(function () { hint.classList.remove("show"); }, CONFIG.hintMs);
+  }
+
+  function setLabel(on) {
+    var label = toggle.getAttribute(on ? "data-hide" : "data-show");
+    toggle.setAttribute("aria-label", label);
+    toggle.title = label;
+    toggle.setAttribute("aria-pressed", on ? "false" : "true");
+  }
+
+  function start() {
+    if (reduced) return;
+    running = true;
+    build();
+    render();
+    if (!started) {
+      started = true;
+      fontReady().then(function () {
+        setTimeout(function () { enqueue("67", 0.5); watchSections(); }, CONFIG.firstDropMs);
+      });
+      setTimeout(showHint, CONFIG.hintDelayMs);
+    } else {
+      pump();
+    }
+  }
+
+  function stop() {
+    running = false;
+    dig = null;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0; lastTime = 0;
+    if (dropTimer) { clearTimeout(dropTimer); dropTimer = 0; }
+    if (brushShown) { brushShown = false; root.classList.remove("sand-hover"); }
+    if (hint) hint.classList.remove("show");
+  }
+
+  toggle.addEventListener("click", function () {
+    var on = !root.classList.contains("sand");
+    root.classList.toggle("sand", on);
+    try { localStorage.setItem(KEY_OFF, on ? "on" : "off"); } catch (e) { /* private mode */ }
+    setLabel(on);
+    if (on) start(); else stop();
+  });
+
+  var resizeQueued = false;
+  window.addEventListener("resize", function () {
+    if (resizeQueued || !running) return;
+    resizeQueued = true;
+    requestAnimationFrame(function () {
+      resizeQueued = false;
+      if (!running) return;
+      build();
+      render();
+    });
+  });
+
+  var on = root.classList.contains("sand");
+  setLabel(on);
+  if (on) start();
+})();

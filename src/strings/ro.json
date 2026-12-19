@@ -46,5 +46,8 @@
   "languages": "Limbi",
   "legal": "Titlurile Project Gutenberg sunt în domeniul public în SUA; verifică legile din țara ta înainte de a descărca. Page67 nu este afiliată cu Project Gutenberg. Donațiile opționale prin Google Play susțin aplicația. Google Play și sigla Google Play sunt mărci comerciale ale Google LLC.",
   "og_img_alt": "Pictograma Page67 și o pagină de carte pe jumătate îngropată în nisip auriu",
-  "contact": "Contact"
+  "contact": "Contact",
+  "sand_hint": "Trage ca să sapi",
+  "sand_hide": "Ascunde nisipul",
+  "sand_show": "Arată nisipul"
 }

@@ -46,5 +46,8 @@
   "languages": "Sprachen",
   "legal": "Titel von Project Gutenberg sind in den USA gemeinfrei. Prüfe vor dem Herunterladen die Gesetze deines Landes. Page67 steht in keiner Verbindung zu Project Gutenberg. Freiwillige Spenden über Google Play unterstützen die App. Google Play und das Google Play-Logo sind Marken von Google LLC.",
   "og_img_alt": "Das Page67-Symbol und eine Buchseite, halb unter goldenem Sand begraben",
-  "contact": "Kontakt"
+  "contact": "Kontakt",
+  "sand_hint": "Zum Graben ziehen",
+  "sand_hide": "Sand ausblenden",
+  "sand_show": "Sand einblenden"
 }

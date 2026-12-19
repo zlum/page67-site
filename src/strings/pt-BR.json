@@ -46,5 +46,8 @@
   "languages": "Idiomas",
   "legal": "Os títulos do Project Gutenberg estão em domínio público nos Estados Unidos; verifique as leis do seu país antes de baixar. O Page67 não tem afiliação com o Project Gutenberg. Doações opcionais pelo Google Play apoiam o app. Google Play e o logotipo do Google Play são marcas registradas da Google LLC.",
   "og_img_alt": "O ícone do Page67 e uma página de livro meio enterrada em areia dourada",
-  "contact": "Contato"
+  "contact": "Contato",
+  "sand_hint": "Arraste para escavar",
+  "sand_hide": "Ocultar a areia",
+  "sand_show": "Mostrar a areia"
 }

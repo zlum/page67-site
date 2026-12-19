@@ -34,6 +34,14 @@
   <meta property="og:image:alt" content="Page67 app icon and a book page half buried in golden sand">
   <meta property="og:url" content="https://page67.app/">
   <meta name="twitter:card" content="summary_large_image">
+  <script>
+    /* Before the first paint, so the sand's room at the bottom never shifts the page (js/sand.js) */
+    (function (d) {
+      d.classList.add("sand-js");
+      try { if (localStorage.getItem("page67-sand") === "off") return; } catch (e) {}
+      d.classList.add("sand");
+    })(document.documentElement);
+  </script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -233,7 +241,66 @@
     .langs { margin: 16px 0; }
     .langs a[aria-current] { color: var(--ink); font-weight: 600; text-decoration: none; }
 
+    /* Live sand along the bottom of the window (js/sand.js): --sand-h is the bank's greatest height,
+       --sand-air the room above it where a number made of sand hangs before it falls */
+    :root { --sand-h: clamp(70px, 12vh, 150px); --sand-air: 110px; }
+    .sand-box, .sand-brush, .sand-toggle { display: none; }
+    html.sand body { padding-bottom: var(--sand-h); }
+    html.sand .sand-box {
+      display: block;
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+      height: calc(var(--sand-h) + var(--sand-air));
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .sand-box canvas {
+      position: absolute; left: 0; bottom: 0;
+      image-rendering: pixelated;
+    }
+    html.sand:not(.sand-static) .hero::after { display: none; } /* the live bank takes its place */
+    html.sand-static .sand-box canvas { display: none; }
+    html.sand-static .sand-box {
+      height: var(--sand-h);
+      background: url("img/sand.png") repeat-x bottom / auto 70%;
+      image-rendering: pixelated;
+    }
+    .sand-hint {
+      position: absolute; left: 50%; bottom: calc(var(--sand-h) * 0.35);
+      transform: translateX(-50%);
+      margin: 0; padding: 6px 14px; border-radius: 999px;
+      font: 14px/1.3 system-ui, sans-serif; white-space: nowrap;
+      color: #fff; background: rgba(58, 42, 26, 0.72);
+      opacity: 0; transition: opacity 0.6s;
+    }
+    .sand-hint.show { opacity: 1; }
+    html.sand-hover .sand-brush {
+      display: block;
+      position: fixed; left: 0; top: 0; z-index: 22;
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 1.5px solid rgba(58, 42, 26, 0.6);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+    }
+    html.sand-hover, html.sand-hover * { cursor: none !important; }
+    html.sand-js .sand-toggle {
+      display: grid; place-items: center;
+      position: fixed; right: 12px; bottom: 12px; z-index: 21;
+      width: 36px; height: 36px; padding: 0;
+      border: 0; border-radius: 50%;
+      color: var(--ink); background: rgba(255, 255, 255, 0.6);
+      box-shadow: 0 1px 4px rgba(60, 35, 10, 0.25);
+      cursor: pointer;
+    }
+    .sand-toggle:hover { background: rgba(255, 255, 255, 0.85); }
+    .sand-toggle svg { width: 20px; height: 20px; transition: transform 0.2s; }
+    html:not(.sand) .sand-toggle svg { transform: rotate(180deg); }
+    @media print {
+      html.sand body { padding-bottom: 0; }
+      .sand-box, .sand-toggle, .sand-brush { display: none !important; }
+    }
+
     @media (max-width: 760px) {
+      :root { --sand-h: clamp(56px, 10vh, 90px); --sand-air: 84px; }
       .hero { padding-top: 32px; }
       .hero .wrap { grid-template-columns: 1fr; }
       .hero .phone { max-width: 260px; transform: none; }
@@ -382,6 +449,13 @@
     <p>Project Gutenberg titles are public domain in the United States; check your local laws before downloading. Page67 has no affiliation with Project Gutenberg. Optional donations through Google Play support the app. Google Play and the Google Play logo are trademarks of Google LLC.</p>
   </div>
 </footer>
+
+<div class="sand-box" aria-hidden="true"><canvas></canvas><p class="sand-hint">Drag to dig</p></div>
+<div class="sand-brush" aria-hidden="true"></div>
+<button class="sand-toggle" type="button" data-hide="Hide the sand" data-show="Show the sand"
+        aria-label="Hide the sand" title="Hide the sand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+  stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+<script src="js/sand.js" defer></script>
 
 </body>
 </html>
