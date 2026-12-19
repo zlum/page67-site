@@ -659,7 +659,7 @@
         var n = Array.prototype.indexOf.call(sections, en.target) + 1;
         enqueue(String(n));
       });
-    }, { threshold: 0.3 });
+    }, { rootMargin: "0px 0px -40% 0px" }); // once it reaches the upper 60% of the window, however tall it is
     sections.forEach(function (s) { io.observe(s); });
   }
 
