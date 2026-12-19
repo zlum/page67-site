@@ -14,11 +14,11 @@
   "use strict";
 
   var CONFIG = {
-    cell: 3,                    // CSS px per grain (the app: 1.5 dp)
+    cell: 1.5,                  // CSS px per grain, as the app's 1.5 dp; rounded to whole device pixels (cellSize())
     fillMin: 0.48,              // the first bank's height, as a share of the band (--sand-h), lowest ...
     fillMax: 0.74,              // ... and highest along its waves
-    stepsPerSecond: 140,        // fall speed in cells per second: the app's 420 dp/s at 3 px cells
-    maxStepsPerFrame: 4,
+    stepsPerSecond: 280,        // fall speed in cells per second: the app's 420 dp/s at 1.5 px cells
+    maxStepsPerFrame: 8,
     brushPx: 22,                // brush radius for the mouse ...
     touchBrushPx: 30,           // ... and for a finger (the app: 42 dp)
     brushHardness: 0.74,        // share of the radius cleared for sure; the rim is cleared at random (ragged edge)
@@ -27,7 +27,7 @@
     particleSpeed: [60, 240],   // px/s, random direction
     particleLift: 140,          // px/s upwards on top
     particleGravity: 1800,      // px/s²
-    maxParticles: 700,
+    maxParticles: 1500,
     holdMs: 700,                // a dropped number hangs this long before it falls (the app's numberHoldMillis)
     firstDropMs: 900,           // the "67" appears this long after the page is shown
     dropGapMs: 1400,            // at least this long between two numbers
@@ -44,11 +44,18 @@
     shadeSurface: 1.16,         // brightness of the top grain of a column
     shadeTop: 1.04,             // just below it ...
     shadeDeep: 0.74,            // ... falling towards this deep down
-    depthCells: 14,             // how quickly (cells) the shade falls with depth
+    depthCells: 28,             // how quickly (cells) the shade falls with depth
     rim: [110, 80, 40, 40],     // soft shadow (r, g, b, alpha) in air touching sand
     shimmer: 8,                 // energy a moving grain builds up; it brightens the grain and fades once it stops
     shimmerGain: 0.03,          // brightness per unit of energy
   };
+
+  // Grains of whole device pixels, so they all look the same size: 1.5 CSS px is 2.25 device px at 150 %
+  function cellSize() {
+    var dpr = window.devicePixelRatio || 1;
+    return Math.max(1, Math.round(CONFIG.cell * dpr)) / dpr;
+  }
+  CONFIG.cell = cellSize();
 
   var FROZEN = 0x80;
   var KEY_OFF = "page67-sand";
@@ -125,11 +132,14 @@
   }
 
   function build() {
+    var cell = cellSize();
+    var zoomed = cell !== CONFIG.cell; // the browser zoom changed: keep the grains, new cell size
+    CONFIG.cell = cell;
     var m = measure();
     var nw = Math.max(1, Math.ceil(m.width / CONFIG.cell));
     var nh = Math.max(1, Math.ceil(m.height / CONFIG.cell));
     capCells = Math.round(m.cap / CONFIG.cell);
-    if (nw === W && nh === H) return;
+    if (!zoomed && nw === W && nh === H) return;
     var ng = new Uint8Array(nw * nh);
     if (grid) {
       // Keep each column's sand, resampled to the new width and standing on the bottom; a hanging number lets go.

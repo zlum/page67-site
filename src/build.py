@@ -7,6 +7,7 @@ Run from anywhere; paths are relative to the site repo. Commit the generated fil
 """
 import argparse
 import datetime
+import hashlib
 import html
 import json
 import urllib.request
@@ -111,6 +112,8 @@ def build_page(template, lang, strings):
                     ' as="font" type="font/woff2" crossorigin>\n'),
         "facts": "\n".join(f"        <li>{esc(f)}</li>" for f in strings["facts"]),
         "lang_links": "\n".join(links),
+        # Changes with the script, so browsers fetch a new js/sand.js instead of a cached one
+        "sand_v": hashlib.sha256((SITE / "js" / "sand.js").read_bytes()).hexdigest()[:10],
     }
     for key, value in strings.items():
         if isinstance(value, str):

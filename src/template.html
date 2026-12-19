@@ -203,7 +203,7 @@
 
     /* Live sand along the bottom of the window (js/sand.js): --sand-h is the bank's greatest height,
        --sand-air the room above it where a number made of sand hangs before it falls */
-    :root { --sand-h: clamp(70px, 12vh, 150px); --sand-air: 110px; }
+    :root { --sand-h: clamp(91px, 15.6vh, 195px); --sand-air: 110px; }
     .sand-box, .sand-brush, .sand-toggle { display: none; }
     html.sand body { padding-bottom: var(--sand-h); }
     html.sand .sand-box {
@@ -260,7 +260,7 @@
     }
 
     @media (max-width: 760px) {
-      :root { --sand-h: clamp(56px, 10vh, 90px); --sand-air: 84px; }
+      :root { --sand-h: clamp(73px, 13vh, 117px); --sand-air: 84px; }
       .hero { padding-top: 32px; }
       .hero .wrap { grid-template-columns: 1fr; }
       .hero .phone { max-width: 260px; transform: none; }
@@ -402,7 +402,7 @@
 <button class="sand-toggle" type="button" data-hide="{{sand_hide}}" data-show="{{sand_show}}"
         aria-label="{{sand_hide}}" title="{{sand_hide}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
   stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-<script src="{{root}}js/sand.js" defer></script>
+<script src="{{root}}js/sand.js?v={{sand_v}}" defer></script>
 
 </body>
 </html>
