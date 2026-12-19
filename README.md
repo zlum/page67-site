@@ -14,7 +14,7 @@ them as they are.
   that language
 - `js/sand.js` – the live sand along the bottom of the window (hand-written, not generated): a cut-down port of the
   app's falling-sand rules, dug with the mouse or a finger; a big "67" made of sand hangs at the top middle of the
-  window on load and falls into the bank, and each section's number once when scrolled into view. Tuning (colours, speeds, brush, number sizes) is in its `CONFIG` object; the
+  window on load and falls into the bank, and a section's number each time the section in view changes (after a fast scroll, only the section stopped on; at most one every 2.6 s). Tuning (colours, speeds, brush, number sizes) is in its `CONFIG` object; the
   bank's greatest height is the `--sand-h` CSS variable in `src/template.html`. It draws nothing while the
   sand is still, shows the static `img/sand.png` strip under `prefers-reduced-motion`, and the corner button hides it
   (remembered in `localStorage`)
