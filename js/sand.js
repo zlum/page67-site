@@ -567,7 +567,7 @@
   // ---- Numbers made of sand
 
   var queue = [], dropTimer = 0, lastDrop = 0;
-  var sections = [], reached = new Set(), dropped = new Set(); // section numbers: reached in view, done
+  var sections = [], shown = null, droppedFor = null; // section in view now; the one whose number dropped last
 
   function rasterize(text) {
     var px = window.innerWidth <= 760 ? CONFIG.numberPxNarrow : CONFIG.numberPx;
@@ -628,43 +628,39 @@
   }
 
   // Numbers wait their turn: dropGapMs apart, so one has fallen before the next appears. Queued text (the "67") goes
-  // first. A section waiting is not a number yet: when its turn comes, only the section in view then drops its number,
-  // so after a fast scroll the visitor sees one number, not every section passed on the way.
+  // first. A section is not queued as a number: when a drop's turn comes, the section in view then drops its number if
+  // it is not the one that dropped last. So every change of section drops a number, and after a fast scroll the
+  // visitor sees only the number of the section they stopped on.
   function enqueue(text) {
     if (text) queue.push(text);
     pump();
   }
 
   function pump() {
-    if (dropTimer || !running || !(queue.length || pendingSection())) return;
+    if (dropTimer || !running || !(queue.length || sectionWaiting())) return;
     var wait = Math.max(0, lastDrop + CONFIG.dropGapMs - Date.now());
     dropTimer = setTimeout(function () {
       dropTimer = 0;
       if (!running) return;
-      var text = queue.length ? queue.shift() : takeSection();
+      var text = null;
+      if (queue.length) text = queue.shift();
+      else if (sectionWaiting()) { droppedFor = shown; text = String(sections.indexOf(shown) + 1); }
       if (text && drop(text)) lastDrop = Date.now();
       pump();
     }, wait);
   }
 
-  function pendingSection() {
-    var any = false;
-    reached.forEach(function (s) { if (!dropped.has(s)) any = true; });
-    return any;
-  }
+  function sectionWaiting() { return shown !== null && shown !== droppedFor; }
 
-  // The section in view now: the last one whose top has reached the upper 60% of the window and that is still on
-  // screen. Its number, if it was reached and has not dropped yet; every other section reached on the way is done.
-  function takeSection() {
+  // The section in view: the last one whose top has reached the upper 60% of the window and that is still on screen.
+  // Above the first section (the hero) there is none, so coming back down to section 1 drops its number again.
+  function sectionInView() {
     var line = window.innerHeight * 0.6, current = null;
     for (var k = 0; k < sections.length; k++) {
       var r = sections[k].getBoundingClientRect();
       if (r.top <= line && r.bottom > 0) current = sections[k];
     }
-    var text = current && reached.has(current) && !dropped.has(current)
-      ? String(sections.indexOf(current) + 1) : null;
-    reached.forEach(function (s) { dropped.add(s); });
-    return text;
+    return current;
   }
 
   // The number's font is a system one (CONFIG.numberFont); nothing to wait for
@@ -672,17 +668,25 @@
 
   // Each section drops its number once, when it comes into view.
   function watchSections() {
-    if (!("IntersectionObserver" in window)) return;
     sections = Array.prototype.slice.call(document.querySelectorAll("main > section"));
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        reached.add(en.target);
-        io.unobserve(en.target);
-      });
-      enqueue();
-    }, { rootMargin: "0px 0px -40% 0px" }); // once it reaches the upper 60% of the window, however tall it is
-    sections.forEach(function (s) { io.observe(s); });
+    if (!sections.length) return;
+    var queued = false;
+    function look() {
+      queued = false;
+      var now = sectionInView();
+      if (now === shown) return;
+      shown = now;
+      if (shown === null) droppedFor = null;
+      pump();
+    }
+    function onScroll() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(look);
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    look();
   }
 
   // ---- Hint, hide / show
