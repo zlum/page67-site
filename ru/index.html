@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Page67 — читалка для Android с падающим песком (EPUB, FB2, TXT)</title>
   <meta name="description" content="Page67 — читалка электронных книг для Android без рекламы, в которой каждая страница наполовину засыпана песком. Откапывай слова пальцем, находи спрятанные самоцветы и читай свои книги EPUB, FB2 и TXT или тысячи бесплатных классических книг.">
   <link rel="canonical" href="https://page67.app/ru/">
@@ -136,7 +136,11 @@
     }
     a { color: var(--accent); }
     img { display: block; max-width: 100%; height: auto; }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+    .wrap {
+      max-width: 1040px; margin: 0 auto;
+      /* viewport-fit=cover: keep text clear of a notch in landscape */
+      padding: 0 max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left));
+    }
 
     /* Hero: the feature graphic's gold, with a sand bank along the bottom */
     .hero {
@@ -242,10 +246,17 @@
     .langs a[aria-current] { color: var(--ink); font-weight: 600; text-decoration: none; }
 
     /* Live sand along the bottom of the window (js/sand.js): --sand-h is the bank's greatest height. The canvas
-       covers the whole window, so a number made of sand can hang at the top and fall into the bank. */
+       covers the whole window, so a number made of sand can hang at the top and fall into the bank. With
+       viewport-fit=cover it also reaches under Android's gesture bar, which Chrome draws the page under once its
+       toolbars hide (edge-to-edge); otherwise a strip of page shows below the sand. Controls and the page's end stay
+       above the bar (safe-area-inset-bottom). */
     :root { --sand-h: clamp(91px, 15.6vh, 195px); }
     .sand-box, .sand-brush, .sand-toggle { display: none; }
-    html.sand body { padding-bottom: var(--sand-h); }
+    html.sand body { padding-bottom: calc(var(--sand-h) + env(safe-area-inset-bottom)); }
+    /* Chrome on older Android (seen on 13) never draws a page under the gesture bar: once its toolbars hide it fills that
+       strip with the root background, which is the body's page colour unless html has its own. The bank's bottom
+       colour there makes the sand reach the screen's edge. The body keeps its own background. */
+    html.sand { background-color: #b69e73; }
     html.sand .sand-box {
       display: block;
       position: fixed; inset: 0; z-index: 20;
@@ -259,12 +270,12 @@
     html.sand:not(.sand-static) .hero::after { display: none; } /* the live bank takes its place */
     html.sand-static .sand-box canvas { display: none; }
     html.sand-static .sand-box {
-      top: auto; height: var(--sand-h);
+      top: auto; height: calc(var(--sand-h) + env(safe-area-inset-bottom));
       background: url("../img/sand.png") repeat-x bottom / auto 70%;
       image-rendering: pixelated;
     }
     .sand-hint {
-      position: absolute; left: 50%; bottom: calc(var(--sand-h) * 0.35);
+      position: absolute; left: 50%; bottom: calc(var(--sand-h) * 0.35 + env(safe-area-inset-bottom));
       transform: translateX(-50%);
       margin: 0; padding: 6px 14px; border-radius: 999px;
       font: 14px/1.3 system-ui, sans-serif; white-space: nowrap;
@@ -283,7 +294,8 @@
     html.sand-hover, html.sand-hover * { cursor: none !important; }
     html.sand-js .sand-toggle {
       display: grid; place-items: center;
-      position: fixed; right: 12px; bottom: 12px; z-index: 21;
+      position: fixed; z-index: 21;
+      right: calc(12px + env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom));
       width: 36px; height: 36px; padding: 0;
       border: 0; border-radius: 50%;
       color: var(--ink); background: rgba(255, 255, 255, 0.6);
