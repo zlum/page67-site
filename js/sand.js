@@ -1,7 +1,7 @@
 /*
  * Page67's sand on the website: a band of falling sand along the bottom of the window that visitors dig away
  * with the mouse or a finger. A big "67" made of sand appears at the top middle of the window on load, hangs, and
- * falls into the bank; each section's number does the same once when it is scrolled into view. The canvas covers
+ * falls into the bank; a section's number does the same each time the section in view changes. The canvas covers
  * the whole window (it never takes pointer events), so a number can fall all the way down.
  *
  * A cut-down port of the app's SandWorld rules (page67 repo: app/.../sand/SandWorld.kt, docs/PLAN-site-sand.md):
@@ -168,8 +168,8 @@
   var W = 0, H = 0, capCells = 0;
   var grid = null, energy = null;
   var speed = null, travel = null; // per cell: a moving grain's speed and the part of a cell it has travelled
-  var top = null;          // per column: row of the highest loose grain, H when none (for the "is this sand?" test)
-  var bankTop = null;      // per column: top row of the unbroken sand standing on the bottom, H when none
+  var bankTop = null;      // per column: top row of the unbroken sand standing on the bottom, H when none (the
+                           // "is this sand?" test: a grain falling in mid-air must not take presses below it)
   var rowCount = null;     // grains per row, so steps and renders skip the empty air above the bank
   var drawnFrom = 0;       // first row the last render drew
   var image = null, pixels = null;
@@ -228,7 +228,6 @@
     rowCount = new Int32Array(H);
     for (var i = 0; i < grid.length; i++) if (grid[i] !== 0) rowCount[(i / W) | 0]++;
     drawnFrom = 0;
-    top = new Int32Array(W).fill(H);
     bankTop = new Int32Array(W).fill(H);
     canvas.width = W; canvas.height = H;
     canvas.style.width = W * cell + "px";
@@ -335,7 +334,6 @@
     var S = CONFIG.streakCells, decay = CONFIG.motionDecay;
     for (var x = 0; x < W; x++) {
       var depth = -1, run = from;
-      top[x] = H;
       for (var y = from; y < H; y++) {
         var i = y * W + x, c = grid[i];
         if (c === 0) {
@@ -345,7 +343,6 @@
           else if ((x > 0 && grid[i - 1] !== 0) || (x < W - 1 && grid[i + 1] !== 0)) pixels[i] = sideRimColor;
           continue;
         }
-        if (!(c & FROZEN) && top[x] === H) top[x] = y;
         if (depth < 0) run = y;
         depth++;
         var d = depth < DEPTH_MAX ? depth : DEPTH_MAX;
@@ -478,13 +475,14 @@
     return { x: (clientX - rect.left) / CONFIG.cell, y: (clientY - rect.top) / CONFIG.cell };
   }
 
-  // Sand lies under this point: a loose grain at or above it in its column or a neighbouring one.
+  // Sand lies under this point: the bank standing on the bottom reaches it in its column or a neighbouring one.
+  // Grains still falling higher up do not count, so a press under a falling number clicks or scrolls the page.
   function overSand(clientX, clientY) {
     if (!running || !root.classList.contains("sand")) return false;
     var p = toCell(clientX, clientY);
     if (p.x < 0 || p.x >= W || p.y < 0 || p.y >= H) return false;
     var x = Math.floor(p.x), y = Math.floor(p.y);
-    for (var c = x - 1; c <= x + 1; c++) if (c >= 0 && c < W && top[c] <= y + 1) return true;
+    for (var c = x - 1; c <= x + 1; c++) if (c >= 0 && c < W && bankTop[c] <= y + 1) return true;
     return false;
   }
 
@@ -663,10 +661,7 @@
     return current;
   }
 
-  // The number's font is a system one (CONFIG.numberFont); nothing to wait for
-  function fontReady() { return Promise.resolve(); }
-
-  // Each section drops its number once, when it comes into view.
+  // Follows the section in view; a change lets pump() drop its number (sectionWaiting()).
   function watchSections() {
     sections = Array.prototype.slice.call(document.querySelectorAll("main > section"));
     if (!sections.length) return;
@@ -704,7 +699,6 @@
     var label = toggle.getAttribute(on ? "data-hide" : "data-show");
     toggle.setAttribute("aria-label", label);
     toggle.title = label;
-    toggle.setAttribute("aria-pressed", on ? "false" : "true");
   }
 
   function start() {
@@ -712,11 +706,10 @@
     running = true;
     build();
     render();
+    wake(); // grains hidden mid-fall go on falling (build() wakes only when the size changed)
     if (!started) {
       started = true;
-      fontReady().then(function () {
-        setTimeout(function () { enqueue("67"); watchSections(); }, CONFIG.firstDropMs);
-      });
+      setTimeout(function () { enqueue("67"); watchSections(); }, CONFIG.firstDropMs);
       setTimeout(showHint, CONFIG.hintDelayMs);
     } else {
       pump();
