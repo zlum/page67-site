@@ -599,17 +599,11 @@
     return { w: maxX - minX + 1, h: maxY - minY + 1, bits: bits };
   }
 
-  // Hangs a number at the top middle of the window; it falls when released, as in the app. False when it does not
-  // fit, or when the bank under it already stands over the band's height (--sand-h) and the visitor has not dug it
-  // down: the first "67" always drops.
-  function drop(text, always) {
+  // Hangs a number at the top middle of the window; it falls when released, as in the app. False when it does not fit.
+  function drop(text) {
     var m = rasterize(text);
     if (!m.bits.length || m.w > W || m.h > H) return false;
     var x0 = Math.max(0, Math.round((W - m.w) / 2));
-    if (!always) {
-      var capRow = H - capCells;
-      for (var cx = x0; cx < x0 + m.w; cx++) if (bankTop[cx] < capRow) return false;
-    }
     var y0 = Math.max(0, Math.round(H * CONFIG.numberCenter - m.h / 2));
     for (var k = 0; k < m.bits.length; k += 2) {
       var y = y0 + m.bits[k + 1], i = y * W + x0 + m.bits[k];
@@ -643,8 +637,7 @@
     dropTimer = setTimeout(function () {
       dropTimer = 0;
       if (!running) return;
-      var text = queue.shift();
-      drop(text, text === "67");
+      drop(queue.shift());
       lastDrop = Date.now();
       pump();
     }, wait);
