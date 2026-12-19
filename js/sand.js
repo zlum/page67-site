@@ -567,6 +567,7 @@
   // ---- Numbers made of sand
 
   var queue = [], dropTimer = 0, lastDrop = 0;
+  var sections = [], reached = new Set(), dropped = new Set(); // section numbers: reached in view, done
 
   function rasterize(text) {
     var px = window.innerWidth <= 760 ? CONFIG.numberPxNarrow : CONFIG.numberPx;
@@ -626,21 +627,44 @@
     wake();
   }
 
+  // Numbers wait their turn: dropGapMs apart, so one has fallen before the next appears. Queued text (the "67") goes
+  // first. A section waiting is not a number yet: when its turn comes, only the section in view then drops its number,
+  // so after a fast scroll the visitor sees one number, not every section passed on the way.
   function enqueue(text) {
-    queue.push(text);
+    if (text) queue.push(text);
     pump();
   }
 
   function pump() {
-    if (dropTimer || !queue.length || !running) return;
+    if (dropTimer || !running || !(queue.length || pendingSection())) return;
     var wait = Math.max(0, lastDrop + CONFIG.dropGapMs - Date.now());
     dropTimer = setTimeout(function () {
       dropTimer = 0;
       if (!running) return;
-      drop(queue.shift());
-      lastDrop = Date.now();
+      var text = queue.length ? queue.shift() : takeSection();
+      if (text && drop(text)) lastDrop = Date.now();
       pump();
     }, wait);
+  }
+
+  function pendingSection() {
+    var any = false;
+    reached.forEach(function (s) { if (!dropped.has(s)) any = true; });
+    return any;
+  }
+
+  // The section in view now: the last one whose top has reached the upper 60% of the window and that is still on
+  // screen. Its number, if it was reached and has not dropped yet; every other section reached on the way is done.
+  function takeSection() {
+    var line = window.innerHeight * 0.6, current = null;
+    for (var k = 0; k < sections.length; k++) {
+      var r = sections[k].getBoundingClientRect();
+      if (r.top <= line && r.bottom > 0) current = sections[k];
+    }
+    var text = current && reached.has(current) && !dropped.has(current)
+      ? String(sections.indexOf(current) + 1) : null;
+    reached.forEach(function (s) { dropped.add(s); });
+    return text;
   }
 
   // The number's font is a system one (CONFIG.numberFont); nothing to wait for
@@ -649,16 +673,14 @@
   // Each section drops its number once, when it comes into view.
   function watchSections() {
     if (!("IntersectionObserver" in window)) return;
-    var sections = document.querySelectorAll("main > section");
-    var seen = new Set();
+    sections = Array.prototype.slice.call(document.querySelectorAll("main > section"));
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        if (!en.isIntersecting || seen.has(en.target)) return;
-        seen.add(en.target);
+        if (!en.isIntersecting) return;
+        reached.add(en.target);
         io.unobserve(en.target);
-        var n = Array.prototype.indexOf.call(sections, en.target) + 1;
-        enqueue(String(n));
       });
+      enqueue();
     }, { rootMargin: "0px 0px -40% 0px" }); // once it reaches the upper 60% of the window, however tall it is
     sections.forEach(function (s) { io.observe(s); });
   }
