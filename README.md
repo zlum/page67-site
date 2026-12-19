@@ -17,7 +17,9 @@ them as they are.
   window on load and falls into the bank, and a section's number each time the section in view changes (after a fast scroll, only the section stopped on; at most one every 2.6 s). Tuning (colours, speeds, brush, number sizes) is in its `CONFIG` object; the
   bank's greatest height is the `--sand-h` CSS variable in `src/template.html`. It draws nothing while the
   sand is still, shows the static `img/sand.png` strip under `prefers-reduced-motion`, and the corner button hides it
-  (remembered in `localStorage`)
+  (remembered in `localStorage`). While the sand shows, `html` has the bank's bottom colour: Chrome on Android fills
+  the strip under the gesture bar with it once its toolbars hide (`viewport-fit=cover` and safe-area insets cover
+  browsers that draw the page there)
 - `fonts/` – Literata (the app's reading font) as WOFF2 subsets per script, with its licence `OFL.txt`.
   The `unicode-range` of each `@font-face` in `src/template.html` must match the ranges the files were made with.
   Remake them from the app's `app/src/main/res/font/literata_{regular,bold}.ttf` with fonttools + brotli:
