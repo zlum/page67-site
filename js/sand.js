@@ -41,19 +41,30 @@
     drainFloor: 0.4,            // but never below this share of --sand-h
     hintDelayMs: 2600,          // the "Drag to dig" hint shows this long after load ...
     hintMs: 9000,               // ... for this long, unless the visitor digs first
-    // SandColors.Default of the app; flecks and quartz as in its new look
+    numberFont: 'Roboto, "Helvetica Neue", Arial, sans-serif', // the app's Typeface SANS_SERIF bold (Roboto)
+    // The app's sand on the Paper theme in its New look: SandColors.Default + SandLook.New + SandShading
     palette: [0xE2C48A, 0xD9B87A, 0xCFAE6E, 0xE8CF9C, 0xC9A463, 0xDDBF85],
-    fleck: 0xA8875A,
-    quartz: 0xF6E9CC,
-    fleckShare: 0.035,
-    quartzShare: 0.02,
-    shadeSurface: 1.16,         // brightness of the top grain of a column
-    shadeTop: 1.04,             // just below it ...
-    shadeDeep: 0.74,            // ... falling towards this deep down
-    depthCells: 28,             // how quickly (cells) the shade falls with depth
-    rim: [110, 80, 40, 40],     // soft shadow (r, g, b, alpha) in air touching sand
-    shimmer: 8,                 // energy a moving grain builds up; it brightens the grain and fades once it stops
-    shimmerGain: 0.03,          // brightness per unit of energy
+    rim: 0x30705028,            // ARGB shadow in air under sand; half its alpha beside sand
+    darkest: 0.72,              // brightness of the darkest level ...
+    lightest: 1.22,             // ... and of the lightest (lit crests)
+    depthFine: [36, 33, 29, 25, 21, 18, 15, 13, 12], // fine level by the sand right above, 0..8 grains, then flat
+    shadowTint: 0x6B5E6E,       // levels below neutral lean towards cool umber (hue only) ...
+    shadowStrength: 0.25,
+    highlightTint: 0xFFF1CC,    // ... levels above it brighten towards warm straw
+    glintColor: 0xFFF4D6,       // a sparkling grain is mixed this far towards a warm near-white
+    glintMix: 0.4,
+    fleckShare: 0.02,           // dark mineral flecks: the darkest grain colour mixed towards fleckTarget
+    fleckTarget: 0x3A332E,
+    fleckMix: 0.55,
+    quartzShare: 0.005,         // bright quartz flecks: the lightest grain colour mixed towards quartzTarget
+    quartzTarget: 0xF4F6F8,
+    quartzMix: 0.8,
+    shimmer: 8,                 // energy a moving grain builds up (the app's MOTION_MAX); it fades once it stops
+    shimmerBoostFine: 6,        // fine levels a grain at full energy brightens (1.5 levels)
+    sparkleChance: 0.18,        // share of grains at full energy that sparkle in a frame ...
+    sparkleBoostFine: 8,        // ... brightening this much more, with the glint colour
+    streakCells: 4,             // a falling grain trails a fading streak this long (6 dp) ...
+    streakOpacity: 0.45,        // ... this opaque right above it
   };
 
   // Grains of whole device pixels, so they all look the same size: 1.5 CSS px is 2.25 device px at 150 %
@@ -78,35 +89,64 @@
   var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduced) root.classList.add("sand-static");
 
-  // ---- Colours: every variant at every brightness level, packed for a Uint32 view of ImageData (RGBA bytes)
+  // ---- Colours: SandShading's table, every variant at every fine level, packed for a Uint32 view of ImageData
 
-  var LEVELS = 64, LO = 0.6, HI = 1.5;
+  var LEVELS = 12, NEUTRAL = 6, SUB = 4, FINE = (LEVELS - 1) * SUB + 1, DEPTH_MAX = 8;
   var littleEndian = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
   function pack(r, g, b, a) {
     return littleEndian ? ((a << 24) | (b << 16) | (g << 8) | r) >>> 0 : ((r << 24) | (g << 16) | (b << 8) | a) >>> 0;
   }
-  var base = CONFIG.palette.concat([CONFIG.fleck, CONFIG.quartz]);
-  var colors = new Uint32Array((base.length + 1) * LEVELS);
+  function clamp255(v) { return v < 0 ? 0 : v > 255 ? 255 : v; }
+  function rgbOf(c) { return [(c >> 16) & 255, (c >> 8) & 255, c & 255]; }
+  function luma(r, g, b) { return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
+  function mix(a, b, t) { // SandColors.mixArgb on RGB
+    var x = rgbOf(a), y = rgbOf(b), out = 0;
+    for (var k = 0; k < 3; k++) out = (out << 8) | clamp255(Math.trunc(x[k] + (y[k] - x[k]) * t));
+    return out;
+  }
+  function withLuma(r, g, b, target) { // shifted evenly on all channels to the target luma
+    var shift = target - luma(r, g, b);
+    return [clamp255(Math.round(r + shift)), clamp255(Math.round(g + shift)), clamp255(Math.round(b + shift))];
+  }
+  // SandShading.scale: a colour at brightness f, with the look's shadow and highlight tints
+  function scale(c, f, neutral) {
+    var v = rgbOf(c), darkest = CONFIG.darkest;
+    function ch(x, target) { return clamp255(Math.trunc(f <= 1 ? x * f : x + (target - x) * (f - 1) * 1.6)); }
+    var r = ch(v[0], 255), g = ch(v[1], 255), b = ch(v[2], 255);
+    if (f < neutral && CONFIG.shadowStrength > 0) {
+      var t = Math.min(1, Math.max(0, CONFIG.shadowStrength * (neutral - f) / (neutral - darkest)));
+      var s = rgbOf(CONFIG.shadowTint);
+      return withLuma(r + (s[0] - r) * t, g + (s[1] - g) * t, b + (s[2] - b) * t, luma(r, g, b));
+    }
+    if (f > 1) {
+      var h = rgbOf(CONFIG.highlightTint);
+      return withLuma(ch(v[0], h[0]), ch(v[1], h[1]), ch(v[2], h[2]), luma(r, g, b));
+    }
+    return [r, g, b];
+  }
+  function byLuma(a, b) { var x = rgbOf(a), y = rgbOf(b); return luma(x[0], x[1], x[2]) - luma(y[0], y[1], y[2]); }
+  var sorted = CONFIG.palette.slice().sort(byLuma);
+  var base = CONFIG.palette.concat([
+    mix(sorted[0], CONFIG.fleckTarget, CONFIG.fleckMix),                    // 7: dark fleck
+    mix(sorted[sorted.length - 1], CONFIG.quartzTarget, CONFIG.quartzMix),  // 8: quartz
+  ]);
+  var colors = new Uint32Array((base.length + 1) * FINE);
+  var glints = new Uint32Array((base.length + 1) * FINE);
+  var neutralF = CONFIG.darkest + (CONFIG.lightest - CONFIG.darkest) * (NEUTRAL * SUB) / (FINE - 1);
   for (var v = 1; v <= base.length; v++) {
-    var rgb = base[v - 1];
-    for (var l = 0; l < LEVELS; l++) {
-      var f = LO + (HI - LO) * l / (LEVELS - 1);
-      colors[v * LEVELS + l] = pack(
-        Math.min(255, Math.round(((rgb >> 16) & 255) * f)),
-        Math.min(255, Math.round(((rgb >> 8) & 255) * f)),
-        Math.min(255, Math.round((rgb & 255) * f)), 255);
+    for (var fine = 0; fine < FINE; fine++) {
+      var rgb = scale(base[v - 1], CONFIG.darkest + (CONFIG.lightest - CONFIG.darkest) * fine / (FINE - 1), neutralF);
+      colors[v * FINE + fine] = pack(rgb[0], rgb[1], rgb[2], 255);
+      var gl = rgbOf(mix((rgb[0] << 16) | (rgb[1] << 8) | rgb[2], CONFIG.glintColor, CONFIG.glintMix));
+      glints[v * FINE + fine] = pack(gl[0], gl[1], gl[2], 255);
     }
   }
-  function level(f) {
-    var l = Math.round((f - LO) / (HI - LO) * (LEVELS - 1));
-    return l < 0 ? 0 : l >= LEVELS ? LEVELS - 1 : l;
-  }
-  var rimColor = pack(CONFIG.rim[0], CONFIG.rim[1], CONFIG.rim[2], CONFIG.rim[3]);
-  var depthShade = new Float32Array(256);
-  for (var d = 0; d < 256; d++) {
-    depthShade[d] = d === 0 ? CONFIG.shadeSurface
-      : CONFIG.shadeDeep + (CONFIG.shadeTop - CONFIG.shadeDeep) * Math.exp(-(d - 1) / CONFIG.depthCells);
-  }
+  function colorFine(v, fine) { return colors[v * FINE + (fine < 0 ? 0 : fine >= FINE ? FINE - 1 : fine)]; }
+  var rimRgb = rgbOf(CONFIG.rim), rimAlpha = CONFIG.rim >>> 24;
+  var rimColor = pack(rimRgb[0], rimRgb[1], rimRgb[2], rimAlpha);
+  var sideRimColor = pack(rimRgb[0], rimRgb[1], rimRgb[2], rimAlpha >> 1);
+  // A streak's colour: the grain's own at fading alpha, by grain variant, distance (1..streakCells) and energy
+  var streakAlpha = Math.round(CONFIG.streakOpacity * 255);
 
   function randomGrain() {
     var r = Math.random();
@@ -264,11 +304,12 @@
       var py = Math.floor(particles[k].y / CONFIG.cell);
       if (py < from) from = Math.max(0, py);
     }
-    from = Math.max(0, from - 1); // the rim above the highest grain
+    from = Math.max(0, from - 1 - CONFIG.streakCells); // the rim and a falling grain's streak above the highest grain
     var clearFrom = Math.min(from, drawnFrom);
     pixels.fill(0, clearFrom * W);
     shimmering = 0;
-    var gain = CONFIG.shimmerGain;
+    var depthFine = CONFIG.depthFine, boost = CONFIG.shimmerBoostFine, MAXE = CONFIG.shimmer;
+    var S = CONFIG.streakCells;
     for (var x = 0; x < W; x++) {
       var depth = -1, run = from;
       top[x] = H;
@@ -276,18 +317,37 @@
         var i = y * W + x, c = grid[i];
         if (c === 0) {
           depth = -1;
-          if ((x > 0 && grid[i - 1] !== 0) || (x < W - 1 && grid[i + 1] !== 0) || (y < H - 1 && grid[i + W] !== 0)) {
-            pixels[i] = rimColor;
-          }
+          // SandWorld.render: a shadow under sand, a fainter one beside it
+          if (y > 0 && grid[i - W] !== 0) pixels[i] = rimColor;
+          else if ((x > 0 && grid[i - 1] !== 0) || (x < W - 1 && grid[i + 1] !== 0)) pixels[i] = sideRimColor;
           continue;
         }
         if (!(c & FROZEN) && top[x] === H) top[x] = y;
         if (depth < 0) run = y;
-        depth = depth < 255 ? depth + 1 : 255;
-        var f = depthShade[depth];
-        var e = energy[i];
-        if (e) { f *= 1 + gain * e; energy[i] = e - 1; shimmering++; }
-        pixels[i] = colors[(c & 15) * LEVELS + level(f)];
+        depth++;
+        var d = depth < DEPTH_MAX ? depth : DEPTH_MAX;
+        var f = depthFine[d];
+        if (d > 0 && x > 0 && y > 0 && grid[i - W - 1] === 0) f += SUB;  // lit from the upper left
+        if (x < W - 1 && grid[i + 1] === 0) f -= SUB;                     // shaded on the right
+        var v = c & 15, e = energy[i], glint = false;
+        if (e) {
+          f += Math.round(e * boost / MAXE);
+          if (Math.random() * MAXE < CONFIG.sparkleChance * e) { f += CONFIG.sparkleBoostFine; glint = true; }
+          energy[i] = e - 1; shimmering++;
+          // A falling grain trails a streak of its colour in the air above it, fading upwards
+          if (depth === 0) {
+            var rgbS = colors[v * FINE + depthFine[0]];
+            for (var k = 1; k <= S && y - k >= 0 && grid[i - k * W] === 0; k++) {
+              var a = Math.round(streakAlpha * (S - k + 1) / S * e / MAXE);
+              var j = i - k * W;
+              if (a > (pixels[j] >>> 24 & 255) || !littleEndian) {
+                pixels[j] = littleEndian ? ((rgbS & 0x00FFFFFF) | (a << 24)) >>> 0 : ((rgbS & 0xFFFFFF00) | a) >>> 0;
+              }
+            }
+          }
+        }
+        f = f < 0 ? 0 : f >= FINE ? FINE - 1 : f;
+        pixels[i] = glint ? glints[v * FINE + f] : colors[v * FINE + f];
       }
       bankTop[x] = depth >= 0 ? run : H;
     }
@@ -306,7 +366,7 @@
     particles.push({
       x: (x + 0.5) * CONFIG.cell, y: (y + 0.5) * CONFIG.cell,
       vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - CONFIG.particleLift,
-      life: CONFIG.particleLifeMs, color: colors[(c & 15) * LEVELS + level(1.1)],
+      life: CONFIG.particleLifeMs, color: colorFine(c & 15, CONFIG.depthFine[0]),
     });
   }
 
@@ -486,10 +546,10 @@
     var px = window.innerWidth <= 760 ? CONFIG.numberPxNarrow : CONFIG.numberPx;
     var oc = document.createElement("canvas");
     var c2 = oc.getContext("2d");
-    var font = "700 " + px + "px Literata, Georgia, serif";
+    var font = "700 " + px + "px " + CONFIG.numberFont;
     c2.font = font;
     var fit = W * CONFIG.cell * CONFIG.numberMaxWidth / c2.measureText(text).width;
-    if (fit < 1) { px = Math.floor(px * fit); font = "700 " + px + "px Literata, Georgia, serif"; c2.font = font; }
+    if (fit < 1) { px = Math.floor(px * fit); font = "700 " + px + "px " + CONFIG.numberFont; c2.font = font; }
     var w = Math.ceil(c2.measureText(text).width) + 8, h = Math.ceil(px * 1.3);
     oc.width = w; oc.height = h;
     c2.font = font;
@@ -552,13 +612,8 @@
     }, wait);
   }
 
-  function fontReady() {
-    if (!document.fonts || !document.fonts.load) return Promise.resolve();
-    return Promise.race([
-      document.fonts.load("700 " + CONFIG.numberPx + "px Literata", "0123456789").catch(function () {}),
-      new Promise(function (ok) { setTimeout(ok, 1500); }),
-    ]);
-  }
+  // The number's font is a system one (CONFIG.numberFont); nothing to wait for
+  function fontReady() { return Promise.resolve(); }
 
   // Each section drops its number once, when it comes into view.
   function watchSections() {
